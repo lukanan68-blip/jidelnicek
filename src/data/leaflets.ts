@@ -29,6 +29,11 @@ export interface LeafletDeal {
   to: string;
   label: string;
   note?: string;
+  /**
+   * Výtěžnost masa (0–1), když se prodává s kostí. Recepty počítají s masem bez kosti, proto se cena
+   * za kilo z letáku vydělí výtěžností (kuřecí prsa s kostí ≈ 0,75 → 119,90 Kč/kg je 159,87 Kč/kg masa).
+   */
+  yield?: number;
 }
 
 export const LEAFLET_SOURCES: LeafletSource[] = [
@@ -157,8 +162,8 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'veprova-plec', price: 54.9, from: '2026-11-25', to: '2026-12-01', label: 'Vepřová kýta bez kosti v celku (1 kg)', note: 'kýta, ne plec' },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'kure-cele', price: 59.9, from: '2026-11-25', to: '2026-12-01', label: 'Kuře bez drobů a 2 čtvrtky chlazené (1 kg)' },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'mleko', price: 11.9, from: '2026-11-25', to: '2026-12-01', label: 'Jihočeské trvanlivé mléko 3,5 % (1 l)' },
-  { source: 'albert-48sm', store: 'Albert', ingredientId: 'kureci-prsa', price: 119.9, from: '2026-11-25', to: '2026-12-01', label: 'Kuřecí prsa s kostí chlazená (1 kg)', note: 's kostí' },
-  { source: 'albert-48sm', store: 'Albert', ingredientId: 'veprova-plec', price: 119.9, from: '2026-11-25', to: '2026-12-01', label: 'Vepřová krkovice s kostí plátky (1 kg)', note: 'krkovice s kostí' },
+  { source: 'albert-48sm', store: 'Albert', ingredientId: 'kureci-prsa', price: 119.9, from: '2026-11-25', to: '2026-12-01', label: 'Kuřecí prsa s kostí chlazená (1 kg)', note: 's kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 75 %)', yield: 0.75 },
+  { source: 'albert-48sm', store: 'Albert', ingredientId: 'veprova-plec', price: 119.9, from: '2026-11-25', to: '2026-12-01', label: 'Vepřová krkovice s kostí plátky (1 kg)', note: 'krkovice s kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 85 %)', yield: 0.85 },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'bucek', price: 119.9, from: '2026-11-25', to: '2026-12-01', label: 'Vepřový bok bez kosti plátky (1 kg)' },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'kureci-stehna', price: 89.9, from: '2026-11-25', to: '2026-12-01', label: 'Kuřecí horní a spodní stehna mix (1 kg)' },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'hoveze', price: 249.0, from: '2026-11-25', to: '2026-12-01', label: 'Hovězí přední bez kosti – klíčka (1 kg)' },
@@ -172,6 +177,7 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'mlete', price: 137.25, from: '2026-11-27', to: '2026-11-29', label: 'Výrobek z mletého masa mix (400 g, 54,90 Kč)', note: 'jen pá–ne 27.–29. 11., není čisté mleté maso' },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'vejce', price: 3.49, from: '2026-11-27', to: '2026-11-29', label: 'Albert vejce z podestýlky M (10 ks, 34,90 Kč bez Aplikace)', note: 'jen pá–ne, s Aplikací 2,49 Kč/ks' },
   { source: 'albert-48sm', store: 'Albert', ingredientId: 'okurka', price: 16.9, from: '2026-11-27', to: '2026-11-29', label: 'Okurka salátová hadovka (1 ks, bez Aplikace)', note: 'jen pá–ne, s Aplikací 13,90 Kč' },
+  { source: 'albert-48sm', store: 'Albert', ingredientId: 'losos', price: 289.0, from: '2026-11-25', to: '2026-12-01', label: 'Losos čerstvý – filet s kůží (100 g, 28,90 Kč)', note: 'dříve 53,50 Kč/100 g' },
   { source: 'kaufland-ponava', store: 'Kaufland', ingredientId: 'brambory', price: 13.95, from: '2026-11-18', to: '2026-11-24', label: 'K-Jarmark-Brambory konzumní žluté pozdní Varný typ: B (2 kg balení)' },
   { source: 'kaufland-ponava', store: 'Kaufland', ingredientId: 'chleb', price: 42.34, from: '2026-11-23', to: '2026-11-24', label: 'Slunečnicový chléb (470 g)' },
   { source: 'kaufland-ponava', store: 'Kaufland', ingredientId: 'chleb', price: 49.8, from: '2026-11-20', to: '2026-11-22', label: 'Mistrovský chléb (500 g)' },
@@ -217,7 +223,7 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'kaufland-ponava', store: 'Kaufland', ingredientId: 'vlocky', price: 21.8, from: '2026-11-18', to: '2026-11-24', label: 'K-Classic Ovesné vločky (500 g)' },
   { source: 'lidl-1119', store: 'Lidl', ingredientId: 'sunka', price: 199.0, from: '2026-11-19', to: '2026-11-22', label: 'Pikok Pure dušená šunka nejvyšší jakosti (100 g)' },
   { source: 'lidl-1119', store: 'Lidl', ingredientId: 'brambory', price: 9.99, from: '2026-11-19', to: '2026-11-22', label: 'Brambory přílohové (10 kg, 99,90 Kč)' },
-  { source: 'lidl-1119', store: 'Lidl', ingredientId: 'kureci-prsa', price: 89.9, from: '2026-11-19', to: '2026-11-22', label: 'Kuřecí prsa s kostí (1 kg)', note: 's kostí' },
+  { source: 'lidl-1119', store: 'Lidl', ingredientId: 'kureci-prsa', price: 89.9, from: '2026-11-19', to: '2026-11-22', label: 'Kuřecí prsa s kostí (1 kg)', note: 's kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 75 %)', yield: 0.75 },
   { source: 'lidl-1119', store: 'Lidl', ingredientId: 'mlete', price: 128.43, from: '2026-11-19', to: '2026-11-22', label: 'Mleté maso mix 100 % (700 g, 89,90 Kč)' },
   { source: 'lidl-1119', store: 'Lidl', ingredientId: 'salat', price: 24.9, from: '2026-11-19', to: '2026-11-22', label: 'Ledový salát (1 ks)' },
   { source: 'lidl-1119', store: 'Lidl', ingredientId: 'eidam', price: 130.62, from: '2026-11-19', to: '2026-11-22', label: 'Pilos eidam blok (650 g, 84,90 Kč)' },
@@ -244,7 +250,7 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'lidl-1126', store: 'Lidl', ingredientId: 'cibule', price: 12.9, from: '2026-11-26', to: '2026-11-29', label: 'Cibule žlutá (1 kg)' },
   { source: 'lidl-1126', store: 'Lidl', ingredientId: 'avokado', price: 22.9, from: '2026-11-26', to: '2026-11-29', label: 'Avokádo (1 ks)' },
   { source: 'lidl-1126', store: 'Lidl', ingredientId: 'rajcata', price: 79.8, from: '2026-11-26', to: '2026-11-29', label: 'Cherry rajčata (500 g, 39,90 Kč)', note: 'cherry' },
-  { source: 'lidl-1126', store: 'Lidl', ingredientId: 'veprova-plec', price: 149.83, from: '2026-11-26', to: '2026-11-29', label: 'Vepřová krkovice plátky s kostí (600 g, 89,90 Kč)', note: 'krkovice s kostí' },
+  { source: 'lidl-1126', store: 'Lidl', ingredientId: 'veprova-plec', price: 149.83, from: '2026-11-26', to: '2026-11-29', label: 'Vepřová krkovice plátky s kostí (600 g, 89,90 Kč)', note: 'krkovice s kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 85 %)', yield: 0.85 },
   { source: 'lidl-1126', store: 'Lidl', ingredientId: 'hermelin', price: 159.2, from: '2026-11-26', to: '2026-11-29', label: 'Lakmilk balkánský sýr (125 g, 19,90 Kč)', note: 'balkánský sýr' },
   { source: 'lidl-1126', store: 'Lidl', ingredientId: 'sunka', price: 169.0, from: '2026-11-26', to: '2026-11-29', label: 'Pikok výběrová šunka krájená (100 g, 16,90 Kč)' },
   { source: 'lidl-1126', store: 'Lidl', ingredientId: 'klobasa', price: 99.87, from: '2026-11-27', to: '2026-11-29', label: 'Pikok vepřové párečky (750 g, 74,90 Kč)', note: 'platí od pátku' },
@@ -278,9 +284,10 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'kaufland-1125', store: 'Kaufland', ingredientId: 'ryze', price: 34.9, from: '2026-11-25', to: '2026-12-01', label: 'Menu Gold rýže parboiled (1 kg)' },
   { source: 'kaufland-1125', store: 'Kaufland', ingredientId: 'mouka', price: 15.9, from: '2026-11-25', to: '2026-12-01', label: 'Mlýn Perner pšeničná mouka hladká (1 kg)' },
   { source: 'kaufland-1125', store: 'Kaufland', ingredientId: 'testoviny', price: 33.8, from: '2026-11-25', to: '2026-12-01', label: 'Rosické těstoviny bezvaječné (500 g, 16,90 Kč)' },
+  { source: 'kaufland-1125', store: 'Kaufland', ingredientId: 'losos', price: 289.0, from: '2026-11-25', to: '2026-12-01', label: 'Losos obecný filet (100 g, 28,90 Kč)' },
   { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'kureci-prsa', price: 139.8, from: '2026-12-02', to: '2026-12-08', label: 'Vodňanské kuře prsní řízky mražené (500 g, 69,90 Kč)', note: 'mražené' },
   { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'mlete', price: 145.8, from: '2026-12-02', to: '2026-12-08', label: 'DZ Klatovy kuřecí mleté maso (500 g, 72,90 Kč)', note: 'kuřecí' },
-  { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'veprova-plec', price: 79.9, from: '2026-12-04', to: '2026-12-06', label: 'K-Mistři od fochu vepřová krkovice s kostí (1 kg)', note: 'krkovice s kostí' },
+  { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'veprova-plec', price: 79.9, from: '2026-12-04', to: '2026-12-06', label: 'K-Mistři od fochu vepřová krkovice s kostí (1 kg)', note: 'krkovice s kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 85 %)', yield: 0.85 },
   { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'klobasa', price: 99.0, from: '2026-12-02', to: '2026-12-08', label: 'Uzeniny Příbram jemné párky (100 g, 9,90 Kč)' },
   { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'sunka', price: 139.0, from: '2026-12-02', to: '2026-12-08', label: 'Uzeniny Příbram šunka dušená standard (100 g, 13,90 Kč)' },
   { source: 'kaufland-1202', store: 'Kaufland', ingredientId: 'tunak', price: 18.3, from: '2026-12-02', to: '2026-12-08', label: 'Giana tuňák (3×80 g, 54,90 Kč)', note: '3 menší plechovky' },
@@ -325,6 +332,7 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'lidl-1203', store: 'Lidl', ingredientId: 'mouka', price: 19.9, from: '2026-12-03', to: '2026-12-06', label: 'Babiččina volba hladká / polohrubá (1 kg)' },
   { source: 'lidl-1203', store: 'Lidl', ingredientId: 'eidam', price: 119.8, from: '2026-12-03', to: '2026-12-06', label: 'Milbona gouda plátky (500 g, 59,90 Kč)', note: 'gouda' },
   { source: 'lidl-1203', store: 'Lidl', ingredientId: 'ryze', price: 37.98, from: '2026-12-03', to: '2026-12-06', label: 'Arax rýže jasmínová (5 kg, 189,90 Kč)', note: '5 kg balení, s Lidl Plus 33,98 Kč/kg' },
+  { source: 'lidl-1203', store: 'Lidl', ingredientId: 'losos', price: 299.0, from: '2026-12-03', to: '2026-12-06', label: 'Filet z lososa s kůží (100 g, 29,90 Kč, max. 5 balení)' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'banany', price: 24.9, from: '2026-12-02', to: '2026-12-08', label: 'Banány (1 kg, bez Aplikace)', note: 's Aplikací 19,90 Kč' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'kure-cele', price: 49.9, from: '2026-12-02', to: '2026-12-08', label: 'Kuře bez drobů chlazené (1 kg)' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'veprova-plec', price: 74.9, from: '2026-12-02', to: '2026-12-08', label: 'Vepřová krkovice bez kosti v celku (1 kg)', note: 'krkovice' },
@@ -334,17 +342,19 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'klobasa', price: 99.5, from: '2026-12-02', to: '2026-12-08', label: 'Kuřecí párky (200 g, 19,90 Kč)', note: 'kuřecí párky' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'kureci-stehna', price: 79.9, from: '2026-12-02', to: '2026-12-08', label: 'Kuřecí stehna chlazená (1 kg)' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'kureci-prsa', price: 129.9, from: '2026-12-02', to: '2026-12-08', label: 'Kuřecí prsní a stehenní řízky mix (1 kg)', note: 'mix prsních a stehenních řízků' },
-  { source: 'albert-49sm', store: 'Albert', ingredientId: 'hoveze', price: 189.0, from: '2026-12-02', to: '2026-12-08', label: 'Hovězí přední s kostí – žebro (1 kg)', note: 's kostí' },
+  { source: 'albert-49sm', store: 'Albert', ingredientId: 'hoveze', price: 189.0, from: '2026-12-02', to: '2026-12-08', label: 'Hovězí přední s kostí – žebro (1 kg)', note: 'žebro s kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 65 %)', yield: 0.65 },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'mlete', price: 138.62, from: '2026-12-02', to: '2026-12-08', label: 'Výrobek z mletého masa mix (360 g, 49,90 Kč)', note: 'masný polotovar, není čisté mleté maso' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'mlete', price: 109.8, from: '2026-12-04', to: '2026-12-06', label: 'Kuřecí steak mletý (500 g, 54,90 Kč)', note: 'kuřecí masný polotovar, jen pá–ne' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'mleko', price: 11.9, from: '2026-12-02', to: '2026-12-08', label: 'Albert trvanlivé mléko 1,5 % (1 l)' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'tvaroh', price: 18.9, from: '2026-12-02', to: '2026-12-08', label: 'Milko tvaroh polotučný (250 g)' },
   { source: 'albert-49sm', store: 'Albert', ingredientId: 'zakysana-smetana', price: 17.9, from: '2026-12-02', to: '2026-12-08', label: 'Milko zakysaná smetana 15 % (175 g)' },
+  { source: 'albert-49sm', store: 'Albert', ingredientId: 'losos', price: 289.0, from: '2026-12-02', to: '2026-12-08', label: 'Losos čerstvý – filet s kůží (100 g, 28,90 Kč)', note: 'dříve 53,50 Kč/100 g' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
 export function leafletDiscounts(): Discount[] {
   return LEAFLET_DEALS.map((d, i) => ({
+    yield: d.yield,
     id: `leaflet-${i}`,
     store: d.store,
     ingredientId: d.ingredientId,

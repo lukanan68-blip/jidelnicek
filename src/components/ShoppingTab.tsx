@@ -205,6 +205,7 @@ export function ShoppingTab({
                       {' '}
                       {fmtPrice(r.unitPrice)}/{UNIT_LABEL[r.unit]}
                       {r.discountPrice !== undefined ? ' · akce' : ''}
+                      {r.hint ? ` · ${r.hint}, do ceny přepočteno na maso bez kosti (v obchodě ${fmtPrice(r.shelfPrice ?? r.unitPrice)}/${UNIT_LABEL[r.unit]})` : ''}
                     </small>
                   </label>
                   <button className="have-btn" onClick={() => toggleHave(r.id)} aria-label={`Mám doma: ${r.name}`}>

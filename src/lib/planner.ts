@@ -21,7 +21,8 @@ export const LAMBDAS = [0, 0.15, 0.3, 0.6, 1, 1.8, 3, 6, 12];
 export interface PriceFns {
   base(id: string): number;
   eff(id: string): number;
-  best(id: string): { store: string; price: number } | undefined;
+  /** Nejlepší akce: price = cena za kg použitého masa, shelfPrice = cena v obchodě, hint = upozornění (s kostí…). */
+  best(id: string): { store: string; price: number; shelfPrice: number; hint?: string } | undefined;
   /** Cena suroviny v daném obchodě: akční cena z letáku, jinak běžná (odhad). */
   at(id: string, store: string): number;
   /** Obchody, které mají platné slevy z letáků. */
@@ -36,6 +37,9 @@ export interface PriceOptions {
   store?: string;
   have?: Iterable<string>;
 }
+
+/** Cena za kg použitého masa: u masa s kostí se cena z letáku vydělí výtěžností. */
+const effPrice = (d: Discount) => d.price / (d.yield && d.yield > 0 ? d.yield : 1);
 
 export function makePriceFns(
   overrides: PriceOverrides,
@@ -56,15 +60,15 @@ export function makePriceFns(
     if (have.has(id)) return undefined;
     let b: Discount | undefined;
     for (const d of active) {
-      if (d.ingredientId === id && d.price < rawBase(id) && (!b || d.price < b.price)) b = d;
+      if (d.ingredientId === id && effPrice(d) < rawBase(id) && (!b || effPrice(d) < effPrice(b))) b = d;
     }
-    return b ? { store: b.store, price: b.price } : undefined;
+    return b ? { store: b.store, price: effPrice(b), shelfPrice: b.price, hint: b.yield && b.yield < 1 ? 's kostí' : undefined } : undefined;
   };
   const eff = (id: string) => (have.has(id) ? 0 : (best(id)?.price ?? rawBase(id)));
   const at = (id: string, store: string) => {
     if (have.has(id)) return 0;
     let p = rawBase(id);
-    for (const d of active) if (d.store === store && d.ingredientId === id && d.price < p) p = d.price;
+    for (const d of active) if (d.store === store && d.ingredientId === id && effPrice(d) < p) p = effPrice(d);
     return p;
   };
   const stores = [...new Set(active.map((d) => d.store))];
@@ -581,6 +585,10 @@ export interface ShopRow {
   discountPrice?: number;
   /** Cena za 1 kg / 1 l / 1 ks, podle které se počítá. */
   unitPrice: number;
+  /** Upozornění k akční ceně (např. „s kostí“). */
+  hint?: string;
+  /** Cena za kilo přímo v obchodě (u masa s kostí vyšší než přepočtená). */
+  shelfPrice?: number;
   /** Surovina je doma, nekupuje se. */
   have: boolean;
 }
@@ -608,6 +616,8 @@ export function buildShopping(plan: Plan, pf: PriceFns): ShopRow[] {
       baseCost: amountCost(id, amount, pf.base(id)),
       store: best?.store,
       discountPrice: best?.price,
+      hint: best?.hint,
+      shelfPrice: best?.shelfPrice,
       unitPrice: pf.eff(id),
       have: pf.has(id),
     });
@@ -724,6 +734,8 @@ export function mealPricesByStore(
 export interface BuyItem {
   id: string;
   name: string;
+  /** Upozornění k nakupované surovině (např. „s kostí“). */
+  hint?: string;
 }
 
 export interface BuyGroup {
@@ -773,7 +785,7 @@ export function whereToBuy(
     const paid = amountCost(id, amount, best.price);
     const save = amountCost(id, amount, pf.base(id)) - paid;
     const g = byStore.get(best.store) ?? { store: best.store, items: [], cost: 0, saving: 0 };
-    g.items.push({ id, name });
+    g.items.push({ id, name, hint: best.hint });
     g.cost += paid;
     g.saving += save;
     byStore.set(best.store, g);

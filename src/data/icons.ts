@@ -26,6 +26,7 @@ export const INGREDIENT_ICON: Record<string, string> = {
   klobasa: '🌭',
   sunka: '🍖',
   ryba: '🐟',
+  losos: '🍣',
   tunak: '🐟',
   vejce: '🥚',
   cocka: '🫘',

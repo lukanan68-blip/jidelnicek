@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MEAT_IDS } from '../data/ingredients';
+import { leafletDiscounts } from '../data/leaflets';
 import { FAST, HOUR, RECIPE_MAP, difficulty, sourceOf, totalMin } from '../data/recipes';
 import {
   ALT_COUNT,
@@ -514,5 +515,34 @@ describe('hledání jídel podle textu', () => {
     const next = chooseRecipe(p, 0, mi, found.id, found.sides[0]);
     expect(next.days[0].meals[mi].recipeId).toBe(found.id);
     expect(next.days[0].meals[mi].alts?.[0].recipeId).toBe(target.recipeId);
+  });
+});
+
+describe('losos', () => {
+  it('recepty s čerstvým lososem mají surovinu losos a berou slevy z letáků', () => {
+    const salmon = searchRecipes('losos', 'main', { limit: 60 }).filter((r) => !/uzen|lososov(ý|ém|ým) tvaroh/i.test(r.name));
+    expect(salmon.length).toBeGreaterThan(8);
+    for (const r of salmon) expect(r.ing.some(([id]) => id === 'losos'), r.name).toBe(true);
+    const pf = makePriceFns({}, leafletDiscounts(), '2026-12-02', {});
+    expect(pf.best('losos')?.store).toBe('Albert');
+    expect(pf.best('losos')?.price).toBeLessThan(300);
+  });
+});
+
+describe('maso s kostí v letácích', () => {
+  it('cena se přepočítá na maso bez kosti a upozorní se na to', () => {
+    const d = [{ id: 'x', store: 'Albert', ingredientId: 'kureci-prsa', price: 120, yield: 0.75 }];
+    const pf = makePriceFns({}, d, '2026-11-30', {});
+    expect(pf.best('kureci-prsa')?.price).toBeCloseTo(160, 1);
+    expect(pf.best('kureci-prsa')?.shelfPrice).toBe(120);
+    expect(pf.best('kureci-prsa')?.hint).toBe('s kostí');
+    expect(pf.eff('kureci-prsa')).toBeCloseTo(160, 1);
+    // v „kde koupit“ je u masa s kostí upozornění
+    const r = Object.values(RECIPE_MAP).find((x) => x.ing.some(([id]) => id === 'kureci-prsa'))!;
+    const w = whereToBuy(r.id, r.sides[0], 1, pf);
+    expect(w.groups.flatMap((g) => g.items).find((i) => i.id === 'kureci-prsa')?.hint).toBe('s kostí');
+    // když i po přepočtu není levnější než běžná cena, akce se nepoužije
+    const d2 = [{ id: 'y', store: 'Albert', ingredientId: 'kureci-prsa', price: 150, yield: 0.7 }];
+    expect(makePriceFns({}, d2, '2026-11-30', {}).best('kureci-prsa')).toBeUndefined();
   });
 });

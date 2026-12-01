@@ -38,6 +38,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'klobasa', name: 'Klobása / párky', unit: 'kg', price: 160, kind: 'protein' },
   { id: 'sunka', name: 'Šunka', unit: 'kg', price: 230, kind: 'protein' },
   { id: 'ryba', name: 'Rybí filé (mražené)', unit: 'kg', price: 200, kind: 'protein' },
+  { id: 'losos', name: 'Losos (čerstvý filet)', unit: 'kg', price: 450, kind: 'protein' },
   { id: 'tunak', name: 'Tuňák (konzerva)', unit: 'ks', price: 42, kind: 'protein' },
   { id: 'vejce', name: 'Vejce', unit: 'ks', price: 5.5, kind: 'protein' },
   { id: 'cocka', name: 'Čočka', unit: 'kg', price: 75, kind: 'protein' },
@@ -96,7 +97,7 @@ export const PACKS: Record<string, number> = {
   ryze: 500, brambory: 1000, testoviny: 500, kuskus: 500, bulgur: 500, pohanka: 500, knedliky: 1000, chleb: 500,
   tortilla: 8, vlocky: 500,
   'kureci-prsa': 500, 'kureci-stehna': 800, 'kure-cele': 1300, hoveze: 400, bucek: 300, mlete: 500, 'veprova-plec': 500,
-  klobasa: 250, sunka: 100, ryba: 400, vejce: 10, cocka: 500, 'cervena-cocka': 500,
+  klobasa: 250, sunka: 100, ryba: 400, losos: 250, vejce: 10, cocka: 500, 'cervena-cocka': 500,
   eidam: 100, mozzarella: 125, parmezan: 100, hermelin: 100, mleko: 1000,
   spenat: 450, hrasek: 450, zampiony: 250, cibule: 1000, mrkev: 1000, strouhanka: 200, mouka: 1000,
 };
@@ -124,6 +125,7 @@ export const MEAT_IDS = new Set([
   'klobasa',
   'sunka',
   'ryba',
+  'losos',
   'tunak',
 ]);
 
@@ -134,7 +136,7 @@ export const HISTORY_GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Přílohy', ids: INGREDIENTS.filter((i) => i.kind === 'side').map((i) => i.id) },
   {
     title: 'Maso a ryby',
-    ids: ['kureci-prsa', 'kureci-stehna', 'kure-cele', 'mlete', 'veprova-plec', 'bucek', 'hoveze', 'klobasa', 'sunka', 'ryba', 'tunak'],
+    ids: ['kureci-prsa', 'kureci-stehna', 'kure-cele', 'mlete', 'veprova-plec', 'bucek', 'hoveze', 'klobasa', 'sunka', 'ryba', 'losos', 'tunak'],
   },
   { title: 'Vejce a luštěniny', ids: ['vejce', 'cocka', 'cervena-cocka', 'cizrna', 'fazole'] },
   {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { INGREDIENT_MAP, STAPLE_IDS, UNIT_LABEL } from '../data/ingredients';
 import { dishIcon, iconOf, plateParts } from '../data/icons';
 import { FAST, HOUR, HOUR_HALF, RECIPES, RECIPE_MAP, RECIPE_SITES, SOURCE_OPTIONS, difficulty, type Recipe, recipeSearchUrl, sourceOf } from '../data/recipes';
@@ -430,7 +430,7 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
               <div className="meals">
                 {day.meals.map((meal, mi) => (
                   <MealCard
-                    key={`${meal.slot}-${meal.recipeId}-${mi}`}
+                    key={`${meal.slot}-${mi}`}
                     plan={plan}
                     dayIdx={di}
                     date={day.date}
@@ -505,6 +505,19 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
   }
 
   const [query, setQuery] = useState('');
+  // po výběru jiného jídla zůstane stránka u tohoto chodu (dřív po výměně skočila jinam, třeba k večeři)
+  const articleRef = useRef<HTMLElement>(null);
+  const scrollAfterChange = useRef(false);
+  useEffect(() => {
+    if (!scrollAfterChange.current) return;
+    scrollAfterChange.current = false;
+    setQuery('');
+    articleRef.current?.scrollIntoView({ block: 'start' });
+  }, [meal.recipeId]);
+  const chooseAndStay = (fn: () => void) => () => {
+    scrollAfterChange.current = true;
+    fn();
+  };
   const found = useMemo(
     () => searchRecipes(query, meal.slot === 'breakfast' ? 'breakfast' : 'main', { noMeat: plan.settings.noMeat, exclude: new Set([meal.recipeId]) }),
     [query, meal.slot, meal.recipeId, plan.settings.noMeat],
@@ -561,7 +574,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
   };
 
   return (
-    <article className={`meal ${eaten ? 'eaten' : ''}`}>
+    <article ref={articleRef} className={`meal ${eaten ? 'eaten' : ''}`}>
       <div className="meal-head">
         <span className="slot">
           <span aria-hidden="true">{SLOT_ICON[meal.slot]}</span> {SLOT_LABEL[meal.slot]}
@@ -673,7 +686,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
             <ul>
               {where.groups.map((g) => (
                 <li key={g.store}>
-                  <StoreBadge store={g.store} />: {g.items.map((i) => `${iconOf(i.id)} ${i.name}`).join(', ')}
+                  <StoreBadge store={g.store} />: {g.items.map((i) => `${iconOf(i.id)} ${i.name}${i.hint ? ` (${i.hint}!)` : ''}`).join(', ')}
                   <small>
                     {' '}
                     · zaplatíš asi {fmtKc(g.cost)}, ušetříš {fmtKc(g.saving)}
@@ -774,7 +787,8 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
                 )}
                 {best && !meal.leftover && (
                   <span className="tag">
-                    <StoreBadge store={best.store} /> {fmtPrice(best.price)}/{UNIT_LABEL[i.unit]}
+                    <StoreBadge store={best.store} /> {fmtPrice(best.shelfPrice)}/{UNIT_LABEL[i.unit]}
+                    {best.hint ? ` ${best.hint} – přepočteno` : ''}
                   </span>
                 )}
               </li>
@@ -792,7 +806,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
       {!meal.leftover && meal.alts && meal.alts.length > 0 && (
         <div className="alts">
           <h5>Nebo si vyber jiné jídlo</h5>
-          <ul>{meal.alts.map((a, ai) => altRow(a.recipeId, a.sideId, () => onChoose(ai)))}</ul>
+          <ul>{meal.alts.map((a, ai) => altRow(a.recipeId, a.sideId, chooseAndStay(() => onChoose(ai))))}</ul>
         </div>
       )}
 
@@ -810,7 +824,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
             (found.length === 0 ? (
               <p className="muted">Nic jsem nenašel. Zkus jiné slovo nebo kratší část slova.</p>
             ) : (
-              <ul>{found.map((r) => altRow(r.id, bestSide(r), () => onPick(r.id, bestSide(r))))}</ul>
+              <ul>{found.map((r) => altRow(r.id, bestSide(r), chooseAndStay(() => onPick(r.id, bestSide(r)))))}</ul>
             ))}
         </div>
       )}

@@ -50,6 +50,8 @@ export interface Discount {
   /** Sleva platí od tohoto dne (u letáků, které teprve začnou). */
   validFrom?: string;
   validTo?: string;
+  /** Výtěžnost masa (0–1), když se prodává s kostí. Cena se pak přepočítá na maso bez kosti. */
+  yield?: number;
 }
 
 /** Další možnost k výběru u jednoho chodu. */

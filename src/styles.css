@@ -1131,3 +1131,7 @@ body::after {
   margin-top: 12px;
   padding-top: 8px;
 }
+
+article.meal {
+  scroll-margin-top: 70px;
+}
