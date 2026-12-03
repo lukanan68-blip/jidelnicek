@@ -1291,3 +1291,49 @@ article.meal {
   font-weight: 600;
   border-radius: 12px;
 }
+
+/* výraznější tmavé čáry mezi částmi zadání */
+.fsec {
+  border-top: 5px solid #2b3a32;
+  margin-top: 22px;
+  padding-top: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  .fsec {
+    border-top-color: #d3e3d9;
+  }
+}
+:root[data-theme='dark'] .fsec {
+  border-top-color: #d3e3d9;
+}
+.fsec.first {
+  border-top: 0;
+}
+
+/* stejné tmavé čáry i v jídelníčku (mezi částmi jídla) */
+.meal .actions.eaten-row {
+  border-bottom: 5px solid #2b3a32;
+}
+.alts.alts-main {
+  border-top: 5px solid #2b3a32;
+}
+.recipe-search {
+  border-top: 5px solid #2b3a32;
+}
+.meal .by-store {
+  border: 2px solid #2b3a32;
+}
+.meal-head {
+  border-bottom: 3px solid #2b3a32;
+}
+@media (prefers-color-scheme: dark) {
+  .meal .actions.eaten-row,
+  .alts.alts-main,
+  .recipe-search,
+  .meal-head {
+    border-color: #d3e3d9;
+  }
+  .meal .by-store {
+    border-color: #d3e3d9;
+  }
+}
