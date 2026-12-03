@@ -120,14 +120,19 @@ export function mealMult(m: PlanMeal): number {
   return m.batchDays ?? (m.doubled ? 2 : 1);
 }
 
-export function planMealCost(meal: PlanMeal, pf: PriceFns): number {
+/** Recepty jsou psané pro 2 lidi, pro víc nebo míň lidí se množství přepočítá tímto číslem. */
+export function peopleFactor(people?: number): number {
+  return (people ?? 2) / 2;
+}
+
+export function planMealCost(meal: PlanMeal, pf: PriceFns, people?: number): number {
   if (meal.leftover) return 0;
-  return mealCost(RECIPE_MAP[meal.recipeId], meal.sideId, mealMult(meal), pf.eff);
+  return mealCost(RECIPE_MAP[meal.recipeId], meal.sideId, mealMult(meal) * peopleFactor(people), pf.eff);
 }
 
 export function planCost(plan: Plan, pf: PriceFns): number {
   let total = 0;
-  for (const day of plan.days) for (const m of day.meals) total += planMealCost(m, pf);
+  for (const day of plan.days) for (const m of day.meals) total += planMealCost(m, pf, plan.settings.people);
   return total;
 }
 
@@ -343,7 +348,7 @@ function run(input: PlanInput, lambda: number): { days: PlanDay[]; total: number
       }
       const ranked = rankCandidates({
         type: slot === 'breakfast' ? 'breakfast' : 'main',
-        mult: cover,
+        mult: cover * peopleFactor(settings.people),
         batchOnly: cover > 1,
         duration: settings.duration,
         noMeat: settings.noMeat,
@@ -543,7 +548,7 @@ export function moreAlternatives(
     dates && dates.length ? Math.min(...dates.map((d) => Math.abs(daysBetween(d, date)))) : Infinity;
   const base = {
     type: (target.slot === 'breakfast' ? 'breakfast' : 'main') as MealType,
-    mult: mealMult(target),
+    mult: mealMult(target) * peopleFactor(plan.settings.people),
     batchOnly: mealMult(target) > 1,
     duration: plan.settings.duration,
     noMeat: plan.settings.noMeat,
@@ -598,7 +603,7 @@ export function buildShopping(plan: Plan, pf: PriceFns): ShopRow[] {
   for (const day of plan.days) {
     for (const m of day.meals) {
       if (m.leftover) continue;
-      for (const [id, a] of mealIngredients(RECIPE_MAP[m.recipeId], m.sideId, mealMult(m))) {
+      for (const [id, a] of mealIngredients(RECIPE_MAP[m.recipeId], m.sideId, mealMult(m) * peopleFactor(plan.settings.people))) {
         totals.set(id, (totals.get(id) ?? 0) + a);
       }
     }

@@ -2,6 +2,7 @@ import { MEAT_IDS } from './ingredients';
 import { OWN_LINKS, OWN_PHOTOS } from './photos-own';
 import { HEALTH_RECIPES } from './recipes-health';
 import { LIGHT_RECIPES } from './recipes-light';
+import { MORE_RECIPES } from './recipes-more';
 import { WEB_RECIPES } from './recipes-web';
 
 export type MealType = 'breakfast' | 'main';
@@ -195,6 +196,7 @@ export const RECIPES: Recipe[] = [
   ...WEB_RECIPES,
   ...HEALTH_RECIPES,
   ...LIGHT_RECIPES,
+  ...MORE_RECIPES,
 ];
 
 export const RECIPE_MAP: Record<string, Recipe> = Object.fromEntries(RECIPES.map((r) => [r.id, r]));

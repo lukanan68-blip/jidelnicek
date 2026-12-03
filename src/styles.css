@@ -1135,3 +1135,159 @@ body::after {
 article.meal {
   scroll-margin-top: 70px;
 }
+
+/* ---- přehlednější rozdělení dnů a jídel (hlavně na mobilu) ---- */
+.fsec.first {
+  border-top: 0;
+  margin-top: 8px;
+  padding-top: 4px;
+}
+.card.day-card {
+  padding: 0;
+  overflow: hidden;
+}
+.day-title {
+  margin: 0;
+  padding: 16px 16px 14px;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  border-bottom: 4px solid var(--accent);
+}
+.day-card .meals {
+  gap: 28px;
+  padding: 18px 12px 20px;
+}
+.day-card .meals .meal,
+.day-card .meals .meal:first-child {
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.07);
+}
+.meal-head {
+  margin: -14px -14px 14px;
+  padding: 10px 14px;
+  background: var(--accent-soft);
+  border-bottom: 2px solid var(--line);
+  border-radius: 14px 14px 0 0;
+}
+.meal-head .slot {
+  background: none;
+  padding: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--accent-dark);
+}
+.meal-head .cost {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.meal .by-store {
+  margin: 18px 0 0;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+}
+.meal .where {
+  margin: 18px 0 0;
+  padding: 12px;
+  border-left: 6px solid var(--accent);
+  border-radius: 12px;
+}
+.meal details {
+  margin-top: 14px;
+}
+.meal .actions {
+  margin-top: 14px;
+}
+.alts.alts-main {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 5px solid var(--line);
+}
+.alts.alts-main h5 {
+  font-size: 1.05rem;
+  margin-bottom: 8px;
+}
+.recipe-search {
+  margin-top: 22px;
+  border-top: 5px solid var(--line);
+}
+
+/* Snědeno nad cenami, výrazné oddělení jednotlivých částí jídla */
+.meal .actions.eaten-row {
+  margin: 16px 0 0;
+  padding-bottom: 18px;
+  border-bottom: 5px solid var(--line);
+}
+.meal .where {
+  margin-bottom: 0;
+}
+.meal details.ing-details {
+  margin-top: 20px;
+}
+.alts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.alts-head h5 {
+  margin: 0;
+  flex: 1 1 auto;
+}
+.alts-head button {
+  flex: 0 0 auto;
+  font-weight: 600;
+}
+
+.profiles {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.profiles a {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+.profiles a.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.lines .akce {
+  color: var(--accent-dark);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* čas receptu: větší a výrazný */
+.meal .meta {
+  display: inline-block;
+  margin: 10px 0 12px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.meal .meta.leftover {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 12px;
+}

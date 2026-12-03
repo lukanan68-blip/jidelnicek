@@ -67,6 +67,11 @@ export function fmtKcFine(n: number): string {
   return `${String(v).replace('.', ',')} Kč`;
 }
 
+/** „1 člověka“, „2 lidi“, „5 lidí“: počet lidí do věty „pro …“. */
+export function lidiLabel(n: number): string {
+  return n === 1 ? '1 člověka' : n >= 2 && n <= 4 ? `${n} lidi` : `${n} lidí`;
+}
+
 export function fmtAmount(unit: Unit, amount: number): string {
   if (unit === 'ks') {
     const v = Math.round(amount * 10) / 10;

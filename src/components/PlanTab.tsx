@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { INGREDIENT_MAP, STAPLE_IDS, UNIT_LABEL } from '../data/ingredients';
-import { dishIcon, iconOf, plateParts } from '../data/icons';
-import { FAST, HOUR, HOUR_HALF, RECIPES, RECIPE_MAP, RECIPE_SITES, SOURCE_OPTIONS, difficulty, type Recipe, recipeSearchUrl, sourceOf } from '../data/recipes';
-import { agoLabel, daysBetween, dnyLabel, fmtAmount, fmtKc, fmtKcFine, fmtPrice, formatDay, formatShort, inStore, uid } from '../lib/format';
+import { dishIcon, iconOf } from '../data/icons';
+import { FAST, HOUR, HOUR_HALF, RECIPE_MAP, difficulty, type Recipe } from '../data/recipes';
+import { agoLabel, daysBetween, dnyLabel, lidiLabel, fmtAmount, fmtKc, fmtKcFine, fmtPrice, formatDay, formatShort, inStore, uid } from '../lib/format';
 import {
   amountCost,
   buildLast,
@@ -55,20 +55,17 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
   const over = plan && hasBudget ? total > plan.settings.budget + 0.5 : false;
   const anySlot = SLOT_ORDER.some((s) => settings.slots[s]);
   const D = settings.duration;
+  /** „Do 35 min“, „do hodiny“ a „do 1,5 hodiny“ se vzájemně vylučují (každá už zahrnuje kratší jídla). */
+  const setLimit = (key: 'fast' | 'short' | 'mid', on: boolean) =>
+    setSettings((s) => ({
+      ...s,
+      duration: { ...s.duration, fast: false, short: false, mid: false, [key]: on },
+    }));
   const anyDuration = D.fast || D.short || !!D.mid || !!D.xlong;
-  const allDurations = D.fast && D.short && !!D.mid && !!D.xlong;
+  const allDurations = !!D.mid && !!D.xlong;
   const hasMains = settings.slots.lunch || settings.slots.dinner;
-  const sources = settings.sources ?? SOURCE_OPTIONS;
-  const noSource = sources.length === 0;
-  const filtersActive = sources.length < SOURCE_OPTIONS.length || settings.noMeat || !(allDurations);
-  const sourceCount = (name: string, meal?: 'breakfast' | 'main') =>
-    RECIPES.filter((r) => sourceOf(r) === name && (!meal || r.meal === meal)).length;
-  const noBreakfastInSources = settings.slots.breakfast && !noSource && sources.every((s) => sourceCount(s, 'breakfast') === 0);
-  const toggleSource = (name: string, on: boolean) =>
-    setSettings((s) => {
-      const cur = s.sources ?? SOURCE_OPTIONS;
-      return { ...s, sources: on ? [...cur.filter((x) => x !== name), name] : cur.filter((x) => x !== name) };
-    });
+  const people = settings.people ?? 2;
+  const filtersActive = settings.noMeat || !allDurations;
   // co z tvých zásob se v návrhu spotřebuje
   const inPlan = new Set<string>();
   for (const day of plan?.days ?? [])
@@ -85,32 +82,24 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
 
       <section className="card">
         <h2>Zadání</h2>
-        <div className="fsec" role="group" aria-label="Odkud mají být recepty">
-          <div className="fsec-title">📖 Odkud mají být recepty</div>
-          <div className="chips sources">
-            {SOURCE_OPTIONS.map((name) => (
-              <label className="check" key={name}>
-                <input type="checkbox" checked={sources.includes(name)} onChange={(e) => toggleSource(name, e.target.checked)} />
-                <span>
-                  {name}
-                  <small className="count">{sourceCount(name)} receptů</small>
-                </span>
-              </label>
-            ))}
-          </div>
-          <div className="row">
-            <button className="mini" onClick={() => setSettings((s) => ({ ...s, sources: SOURCE_OPTIONS }))} disabled={sources.length === SOURCE_OPTIONS.length}>
-              Smazat filtr (všechny zdroje)
-            </button>
-          </div>
-          {noSource && (
-            <p role="alert" className="error">
-              Vyber aspoň jeden zdroj, jinak nemám z čeho vybírat.
-            </p>
-          )}
-          {noBreakfastInSources && (
-            <p className="hint">Z vybraných zdrojů nejsou snídaně, ty se vezmou z ostatních.</p>
-          )}
+        <div className="fsec first" role="group" aria-label="Pro kolik lidí">
+          <div className="fsec-title">👥 Pro kolik lidí</div>
+          <label className="field-wide">
+            <select
+              value={people}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                // rozpočet se přepočítá úměrně počtu lidí
+                setSettings((s) => ({ ...s, people: n, budget: Math.max(0, Math.round(((s.budget * n) / (s.people ?? 2)) / 10) * 10) }));
+              }}
+            >
+              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <option key={n} value={n}>
+                  {n === 1 ? '1 člověk' : lidiLabel(n)}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <div className="fsec">
         <div className="fsec-title">📅 💰 Počet dní, rozpočet a datum</div>
@@ -130,7 +119,7 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
           </label>
           <div className="field">
             <label>
-              Rozpočet pro 2 lidi (Kč)
+              Rozpočet pro {lidiLabel(people)} (Kč)
               <input
                 type="number"
                 inputMode="numeric"
@@ -279,12 +268,13 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
         {hasMains && (
           <div className="fsec" role="group" aria-label="Délka vaření (obědy a večeře, celkový čas)">
             <div className="fsec-title">⏱️ Délka vaření (obědy a večeře, celkový čas)</div>
+            <p className="hint">Vyber nejdelší dobu, kterou chceš vařit. „Nad hodinu a půl“ můžeš přidat k libovolné.</p>
             <div className="chips">
               <label className="check">
                 <input
                   type="checkbox"
                   checked={settings.duration.fast}
-                  onChange={(e) => setSettings((s) => ({ ...s, duration: { ...s.duration, fast: e.target.checked } }))}
+                  onChange={(e) => setLimit('fast', e.target.checked)}
                 />
                 <span>
                   Jídla do {FAST} minut
@@ -295,7 +285,7 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
                 <input
                   type="checkbox"
                   checked={settings.duration.short}
-                  onChange={(e) => setSettings((s) => ({ ...s, duration: { ...s.duration, short: e.target.checked } }))}
+                  onChange={(e) => setLimit('short', e.target.checked)}
                 />
                 <span>
                   Jídla do hodiny
@@ -306,7 +296,7 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
                 <input
                   type="checkbox"
                   checked={!!settings.duration.mid}
-                  onChange={(e) => setSettings((s) => ({ ...s, duration: { ...s.duration, mid: e.target.checked } }))}
+                  onChange={(e) => setLimit('mid', e.target.checked)}
                 />
                 <span>
                   Jídla do 1,5 hodiny
@@ -327,7 +317,7 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
             </div>
             {!allDurations && (
               <div className="row">
-                <button className="mini" onClick={() => setSettings((s) => ({ ...s, duration: { fast: true, short: true, long: false, mid: true, xlong: true } }))}>
+                <button className="mini" onClick={() => setSettings((s) => ({ ...s, duration: { fast: false, short: false, long: false, mid: true, xlong: true } }))}>
                   Smazat filtr délky
                 </button>
               </div>
@@ -347,16 +337,15 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
               onClick={() =>
                 setSettings((s) => ({
                   ...s,
-                  sources: SOURCE_OPTIONS,
                   noMeat: false,
-                  duration: { fast: true, short: true, long: false, mid: true, xlong: true },
+                  duration: { fast: false, short: false, long: false, mid: true, xlong: true },
                 }))
               }
             >
               Smazat všechny filtry
             </button>
           )}
-          <button className="primary" onClick={onGenerate} disabled={!anySlot || noSource || (hasMains && !anyDuration)}>
+          <button className="primary" onClick={onGenerate} disabled={!anySlot || (hasMains && !anyDuration)}>
             {plan ? 'Navrhnout znovu' : 'Navrhnout jídelníček'}
           </button>
         </div>
@@ -425,8 +414,8 @@ export function PlanTab({ settings, setSettings, plan, history, setHistory, pf, 
           )}
 
           {plan.days.map((day, di) => (
-            <section key={day.date} className="card">
-              <h3 className="cap">{hasDate ? formatDay(day.date) : `Den ${di + 1}`}</h3>
+            <section key={day.date} className="card day-card">
+              <h3 className="day-title cap">{hasDate ? formatDay(day.date) : `Den ${di + 1}`}</h3>
               <div className="meals">
                 {day.meals.map((meal, mi) => (
                   <MealCard
@@ -478,11 +467,12 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
   const key = `${plan.id}:${dayIdx}:${meal.slot}`;
   const eaten = history.some((h) => h.source === key);
   const last = useMemo(() => buildLast(history, key), [history, key]);
-  const mult = mealMult(meal);
+  const days = mealMult(meal);
+  const people = plan.settings.people ?? 2;
+  const mult = days * (people / 2);
   const ings = mealIngredients(recipe, meal.sideId, mult);
-  const cost = planMealCost(meal, pf);
+  const cost = planMealCost(meal, pf, people);
   const where = meal.leftover ? null : whereToBuy(meal.recipeId, meal.sideId, mult, pf);
-  const dish = dishIcon(recipe, meal.sideId);
   const byStore = meal.leftover ? null : mealPricesByStore(meal.recipeId, meal.sideId, mult, pfAll);
 
   const tracked = ings
@@ -557,7 +547,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
           </b>
           <small>
             ⏱ {r.min}
-            {r.extra ? ` + ${r.extra}` : ''} min · {fmtKc(planMealCost(altMeal, pf))}
+            {r.extra ? ` + ${r.extra}` : ''} min · {fmtKc(planMealCost(altMeal, pf, people))}
             {sideId ? ` · příloha ${INGREDIENT_MAP[sideId].name}` : ''}
             {ap.stores.length > 0
               ? ` · nejlevněji ${inStore(ap.stores[0].store)} za ${fmtKc(ap.stores[0].total)}`
@@ -614,39 +604,14 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
           <a className="recipe-btn" href={recipe.similarLink.url} target="_blank" rel="noreferrer">
             📖 Podobný recept na {recipe.similarLink.site} ↗
           </a>
-        ) : (
-          <div className="site-links search">
-            <span>Najít recept:</span>
-            {RECIPE_SITES.map((s) => (
-              <a key={s.name} href={recipeSearchUrl(recipe, s.domain)} target="_blank" rel="noreferrer">
-                {s.name}
-              </a>
-            ))}
-          </div>
-        )}
-        {(recipe.source || recipe.similarLink) && (
-          <details className="sites">
-            <summary>Najít jiný recept na webu</summary>
-            <div className="site-links">
-              {RECIPE_SITES.map((s) => (
-                <a key={s.name} href={recipeSearchUrl(recipe, s.domain)} target="_blank" rel="noreferrer">
-                  {s.name}
-                </a>
-              ))}
-            </div>
-          </details>
-        )}
+        ) : null}
       </div>
-      <div className="plate" aria-hidden="true">
-        <span className="dish">{dish}</span>
-        <span className="parts">{plateParts(recipe, meal.sideId).filter((x) => x !== dish).join(' ')}</span>
-      </div>
-      <p className="meta">
+      <p className={meal.leftover ? 'meta leftover' : 'meta'}>
         {meal.leftover
           ? meal.slot === 'breakfast'
             ? 'Stejná snídaně jako dřív, suroviny už máš nakoupené.'
             : 'Stejné jídlo jako dřív, jíš zbytky, nevaří se.'
-          : `⏱ ${recipe.min} min${recipe.extra ? ` + ${recipe.extra} min samo` : ''}${mult > 1 ? ` · uvaříš najednou na ${mult} ${dnyLabel(mult)}` : ''}`}
+          : `⏱ ${recipe.min} min${recipe.extra ? ` + ${recipe.extra} min samo` : ''}${days > 1 ? ` · uvaříš najednou na ${days} ${dnyLabel(days)}` : ''}`}
       </p>
 
       {tracked.length > 0 && (
@@ -656,7 +621,11 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
             const label = d ? `naposledy ${agoLabel(Math.max(0, daysBetween(d, today)))} (${formatShort(d)})` : 'bez záznamu';
             return (
               <li key={i.id} className={i.kind === 'side' ? 'side' : ''}>
-                <b>{i.kind === 'side' ? 'Příloha: ' : ''}{i.name}</b> – {label}
+                <b>{i.kind === 'side' ? 'Příloha: ' : ''}{i.name}</b>{' '}
+                <span className="ico" aria-hidden="true">
+                  {iconOf(i.id)}
+                </span>{' '}
+                – {label}
               </li>
             );
           })}
@@ -666,48 +635,27 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
       {veg.length > 0 && (
         <p className="veg-line">
           <b>Zelenina a ovoce:</b>{' '}
-          {veg
-            .map((i) => {
-              const d = last.ing[i.id];
-              return `${i.name} ${d ? agoLabel(Math.max(0, daysBetween(d, today))) : 'bez záznamu'}`;
-            })
-            .join(' · ')}
+          {veg.map((i, k) => {
+            const d = last.ing[i.id];
+            return (
+              <span key={i.id}>
+                {k > 0 ? ' · ' : ''}
+                {i.name}{' '}
+                <span className="ico" aria-hidden="true">
+                  {iconOf(i.id)}
+                </span>{' '}
+                {d ? agoLabel(Math.max(0, daysBetween(d, today))) : 'bez záznamu'}
+              </span>
+            );
+          })}
         </p>
       )}
 
-      {where && (
-        <div className="where">
-          <b>{pf.store ? `Nakoupit ${inStore(pf.store)}:` : 'Nakoupit nejlevněji:'}</b>
-          {where.groups.length === 0 && where.other.length === 0 ? (
-            <span> vše máš doma</span>
-          ) : where.groups.length === 0 && !pf.store ? (
-            <span> bez slevy v načtených letácích, kup kdekoliv</span>
-          ) : (
-            <ul>
-              {where.groups.map((g) => (
-                <li key={g.store}>
-                  <StoreBadge store={g.store} />: {g.items.map((i) => `${iconOf(i.id)} ${i.name}${i.hint ? ` (${i.hint}!)` : ''}`).join(', ')}
-                  <small>
-                    {' '}
-                    · zaplatíš asi {fmtKc(g.cost)}, ušetříš {fmtKc(g.saving)}
-                  </small>
-                </li>
-              ))}
-              {where.other.length > 0 && (
-                <li>
-                  <b>{pf.store ? `${pf.store} (bez akce)` : 'Kdekoliv'}</b>: {where.other.map((i) => `${iconOf(i.id)} ${i.name}`).join(', ')}
-                  <small> · asi {fmtKc(where.otherCost)}</small>
-                </li>
-              )}
-            </ul>
-          )}
-          {where.have.length > 0 && (
-            <p className="have-line">
-              <b>Mám doma:</b> {where.have.map((i) => `${iconOf(i.id)} ${i.name}`).join(', ')}
-            </p>
-          )}
-        </div>
-      )}
+      <div className="actions eaten-row">
+        <button className={eaten ? 'done' : ''} onClick={toggleEaten} aria-pressed={eaten}>
+          {eaten ? '✓ Snědeno' : 'Snědeno'}
+        </button>
+      </div>
       {byStore && byStore.stores.length > 0 && (
         <div className="by-store">
           <b>Cena jídla, když nakoupíš jen v jednom obchodě:</b>
@@ -748,10 +696,43 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
           </ul>
         </div>
       )}
+      {where && (
+        <div className="where">
+          <b>{pf.store ? `Nakoupit ${inStore(pf.store)}:` : 'Nakoupit nejlevněji:'}</b>
+          {where.groups.length === 0 && where.other.length === 0 ? (
+            <span> vše máš doma</span>
+          ) : where.groups.length === 0 && !pf.store ? (
+            <span> bez slevy v načtených letácích, kup kdekoliv</span>
+          ) : (
+            <ul>
+              {where.groups.map((g) => (
+                <li key={g.store}>
+                  <StoreBadge store={g.store} />: {g.items.map((i) => `${iconOf(i.id)} ${i.name}${i.hint ? ` (${i.hint}!)` : ''}`).join(', ')}
+                  <small>
+                    {' '}
+                    · zaplatíš asi {fmtKc(g.cost)}, ušetříš {fmtKc(g.saving)}
+                  </small>
+                </li>
+              ))}
+              {where.other.length > 0 && (
+                <li>
+                  <b>{pf.store ? `${pf.store} (bez akce)` : 'Kdekoliv'}</b>: {where.other.map((i) => `${iconOf(i.id)} ${i.name}`).join(', ')}
+                  <small> · asi {fmtKc(where.otherCost)}</small>
+                </li>
+              )}
+            </ul>
+          )}
+          {where.have.length > 0 && (
+            <p className="have-line">
+              <b>Mám doma:</b> {where.have.map((i) => `${iconOf(i.id)} ${i.name}`).join(', ')}
+            </p>
+          )}
+        </div>
+      )}
       {meal.leftover && <p className="where">Suroviny jsou nakoupené u prvního dne, kdy se jídlo vaří.</p>}
 
-      <details>
-        <summary>Suroviny pro 2 lidi</summary>
+      <details className="ing-details">
+        <summary>Suroviny pro {lidiLabel(people)}</summary>
         <ul className="ings">
           {ings.map(([id, a]) => {
             const i = INGREDIENT_MAP[id];
@@ -797,16 +778,15 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
         </ul>
       </details>
 
-      <div className="actions">
-        <button className={eaten ? 'done' : ''} onClick={toggleEaten} aria-pressed={eaten}>
-          {eaten ? '✓ Snědeno' : 'Snědeno'}
-        </button>
-        {!meal.leftover && <button onClick={onMore}>Najít další recepty</button>}
-      </div>
-      {!meal.leftover && meal.alts && meal.alts.length > 0 && (
-        <div className="alts">
-          <h5>Nebo si vyber jiné jídlo</h5>
-          <ul>{meal.alts.map((a, ai) => altRow(a.recipeId, a.sideId, chooseAndStay(() => onChoose(ai))))}</ul>
+      {!meal.leftover && (
+        <div className="alts alts-main">
+          <div className="alts-head">
+            <h5>Nebo si vyber jiné jídlo</h5>
+            <button onClick={onMore}>Najít další recepty</button>
+          </div>
+          {meal.alts && meal.alts.length > 0 && (
+            <ul>{meal.alts.map((a, ai) => altRow(a.recipeId, a.sideId, chooseAndStay(() => onChoose(ai))))}</ul>
+          )}
         </div>
       )}
 

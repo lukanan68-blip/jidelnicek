@@ -2,41 +2,49 @@ import { useMemo, useState } from 'react';
 import { FlyersTab } from './components/FlyersTab';
 import { HistoryTab } from './components/HistoryTab';
 import { PlanTab } from './components/PlanTab';
-import { PricesTab } from './components/PricesTab';
 import { ShoppingTab } from './components/ShoppingTab';
 import { leafletDiscounts } from './data/leaflets';
-import { SOURCE_OPTIONS, type DurationFilter } from './data/recipes';
-import { todayISO } from './lib/format';
-import { migrateDiscounts, migrateHistory, migrateIds, migratePrices } from './lib/migrate';
+import type { DurationFilter } from './data/recipes';
+import { lidiLabel, todayISO } from './lib/format';
+import { migrateDiscounts, migrateHistory, migrateIds } from './lib/migrate';
+import { PROFILE, PROFILES } from './lib/profile';
 import { chooseAlternative, chooseRecipe, generatePlan, makePriceFns, moreAlternatives } from './lib/planner';
 import type { Discount, HistoryEntry, Plan, PriceOverrides, Settings } from './lib/types';
 import { useStored } from './lib/useStored';
 
-type Tab = 'plan' | 'shop' | 'history' | 'flyers' | 'prices';
+type Tab = 'plan' | 'shop' | 'history' | 'flyers';
+
+const NO_PRICES: PriceOverrides = {};
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'plan', label: 'Jídelníček' },
   { id: 'shop', label: 'Nákup' },
   { id: 'history', label: 'Co jsem jedl' },
   { id: 'flyers', label: 'Letáky' },
-  { id: 'prices', label: 'Ceny' },
 ];
+
+/** Z „do 35 min“, „do hodiny“ a „do 1,5 h“ zůstane jen nejdelší (výsledek je stejný, protože každá zahrnuje kratší). */
+function limitOnly(d: DurationFilter): DurationFilter {
+  const widest = d.mid ? 'mid' : d.short ? 'short' : d.fast ? 'fast' : null;
+  return { ...d, fast: widest === 'fast', short: widest === 'short', mid: widest === 'mid' };
+}
 
 /** Starší nastavení mělo „rychlý režim“ a jen dvě délky. Převede se na tři volby. */
 function migrateDuration(s: Partial<Settings> & { quick?: boolean }): DurationFilter {
   const d = (s.duration ?? {}) as Partial<DurationFilter>;
   if (typeof d.fast === 'boolean') {
     // volba „nad hodinu“ zanikla: nahradila ji „do 1,5 hodiny“ a „nad hodinu a půl“
-    return { fast: d.fast, short: !!d.short, long: false, mid: !!d.mid || !!d.long, xlong: !!d.xlong || !!d.long };
+    return limitOnly({ fast: d.fast, short: !!d.short, long: false, mid: !!d.mid || !!d.long, xlong: !!d.xlong || !!d.long });
   }
   if (s.quick) return { fast: true, short: false, long: false };
-  return { fast: true, short: d.short !== false, long: false, mid: d.long !== false, xlong: d.long !== false };
+  return limitOnly({ fast: true, short: d.short !== false, long: false, mid: d.long !== false, xlong: d.long !== false });
 }
 
 export default function App() {
   const today = todayISO();
   const [tab, setTab] = useState<Tab>('plan');
   const [settings, setSettings] = useStored<Settings>('jid.settings', {
+    people: 2,
     days: 3,
     budget: 400,
     useBudget: true,
@@ -50,7 +58,8 @@ export default function App() {
   });
   const [history, setHistory] = useStored<HistoryEntry[]>('jid.history', [], migrateHistory);
   const [discounts, setDiscounts] = useStored<Discount[]>('jid.discounts', [], migrateDiscounts);
-  const [prices, setPrices] = useStored<PriceOverrides>('jid.prices', {}, migratePrices);
+  // ruční ceny se už nenastavují (záložka Ceny zrušena), běžné ceny jsou v aplikaci
+  const prices: PriceOverrides = NO_PRICES;
   const [plan, setPlan] = useStored<Plan | null>('jid.plan', null);
   const [checked, setChecked] = useStored<Record<string, boolean>>('jid.checked', {});
   // kde nakupuji (prázdné = nejlevněji ve víc obchodech) a co mám doma
@@ -66,7 +75,8 @@ export default function App() {
     ...settings,
     duration: migrateDuration(settings),
     noMeat: !!settings.noMeat,
-    sources: settings.sources?.map((s) => (s === 'Mandimu' ? 'Mandimu (Jíme zdravě)' : s)).filter((s) => SOURCE_OPTIONS.includes(s)) ?? SOURCE_OPTIONS,
+    people: Math.min(8, Math.max(1, Math.round(settings.people ?? 2))),
+    sources: undefined,
     repeat: { breakfast: settings.repeat?.breakfast ?? 1, lunch: settings.repeat?.lunch ?? 1, dinner: settings.repeat?.dinner ?? 1 },
     useBudget: settings.useBudget !== false,
     useDate: settings.useDate !== false,
@@ -74,6 +84,12 @@ export default function App() {
   };
 
   // slevy se berou k prvnímu dni plánu (plán na pondělí použije pondělní leták)
+  // zobrazený plán se hned přepočítá podle zvoleného počtu lidí a rozpočtu (bez nového návrhu)
+  const viewPlan = useMemo(
+    () => (plan ? { ...plan, settings: { ...plan.settings, people: effectiveSettings.people, budget: effectiveSettings.budget } } : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [plan, effectiveSettings.people, effectiveSettings.budget],
+  );
   const refDate = plan ? (plan.settings.startDate < today ? today : plan.settings.startDate) : effectiveSettings.startDate;
   // pfAll = všechny obchody (pro porovnání), pf = podle zvoleného způsobu nákupu
   const pfAll = useMemo(() => makePriceFns(prices, allDiscounts, refDate, { have }), [prices, allDiscounts, refDate, have]);
@@ -122,8 +138,15 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>Jídelníček</h1>
-        <p>pro 2 lidi, podle rozpočtu, času a letáků</p>
+        <h1>Jídelníček{PROFILE ? ` · ${PROFILES.find((x) => x.id === PROFILE)?.label}` : ''}</h1>
+        <p>pro {lidiLabel(effectiveSettings.people ?? 2)}, podle rozpočtu, času a letáků</p>
+        <p className="profiles">
+          {PROFILES.map((x) => (
+            <a key={x.id} href={`/${x.id}`} className={PROFILE === x.id ? 'on' : ''}>
+              {x.label}
+            </a>
+          ))}
+        </p>
       </header>
 
       <nav aria-label="Sekce">
@@ -139,7 +162,7 @@ export default function App() {
           <PlanTab
             settings={effectiveSettings}
             setSettings={setSettings}
-            plan={plan}
+            plan={viewPlan}
             history={history}
             setHistory={setHistory}
             pf={pf}
@@ -160,7 +183,7 @@ export default function App() {
         )}
         {tab === 'shop' && (
           <ShoppingTab
-            plan={plan}
+            plan={viewPlan}
             pf={pf}
             pfAll={pfAll}
             checked={checked}
@@ -174,7 +197,6 @@ export default function App() {
         )}
         {tab === 'history' && <HistoryTab history={history} setHistory={setHistory} today={today} />}
         {tab === 'flyers' && <FlyersTab discounts={discounts} setDiscounts={setDiscounts} prices={prices} today={today} />}
-        {tab === 'prices' && <PricesTab prices={prices} setPrices={setPrices} />}
       </main>
 
       <footer>Data se ukládají jen v tomhle prohlížeči. Ceny jsou orientační odhad.</footer>

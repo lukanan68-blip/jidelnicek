@@ -521,8 +521,9 @@ describe('hledání jídel podle textu', () => {
 describe('losos', () => {
   it('recepty s čerstvým lososem mají surovinu losos a berou slevy z letáků', () => {
     const salmon = searchRecipes('losos', 'main', { limit: 60 }).filter((r) => !/uzen|lososov(ý|ém|ým) tvaroh/i.test(r.name));
-    expect(salmon.length).toBeGreaterThan(8);
-    for (const r of salmon) expect(r.ing.some(([id]) => id === 'losos'), r.name).toBe(true);
+    expect(salmon.filter((r) => r.ing.some(([id]) => id === 'losos')).length).toBeGreaterThan(8);
+    // recept s lososem má buď čerstvý losos, nebo aspoň rybu (uzený losos)
+    for (const r of salmon) expect(r.ing.some(([id]) => id === 'losos' || id === 'ryba'), r.name).toBe(true);
     const pf = makePriceFns({}, leafletDiscounts(), '2026-12-02', {});
     expect(pf.best('losos')?.store).toBe('Albert');
     expect(pf.best('losos')?.price).toBeLessThan(300);
@@ -544,5 +545,19 @@ describe('maso s kostí v letácích', () => {
     // když i po přepočtu není levnější než běžná cena, akce se nepoužije
     const d2 = [{ id: 'y', store: 'Albert', ingredientId: 'kureci-prsa', price: 150, yield: 0.7 }];
     expect(makePriceFns({}, d2, '2026-11-30', {}).best('kureci-prsa')).toBeUndefined();
+  });
+});
+
+describe('počet lidí', () => {
+  it('množství i cena se úměrně přepočítají', () => {
+    const pf = makePriceFns({}, [], '2026-11-11', {});
+    const two = generatePlan(base({}, { useBudget: false, people: 2 }));
+    const four = generatePlan(base({}, { useBudget: false, people: 4 }));
+    expect(four.days.flatMap((d) => d.meals.map((m) => m.recipeId))).toEqual(two.days.flatMap((d) => d.meals.map((m) => m.recipeId)));
+    expect(planCost(four, pf)).toBeCloseTo(planCost(two, pf) * 2, 3);
+    const rice = (pl: typeof two) => buildShopping(pl, pf).reduce((sum, r) => sum + r.amount, 0);
+    expect(rice(four)).toBeCloseTo(rice(two) * 2, 3);
+    const one = generatePlan(base({}, { useBudget: false, people: 1 }));
+    expect(planCost(one, pf)).toBeCloseTo(planCost(two, pf) / 2, 3);
   });
 });

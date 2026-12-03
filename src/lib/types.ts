@@ -9,6 +9,8 @@ export const SLOT_LABEL: Record<Slot, string> = {
 };
 
 export interface Settings {
+  /** Pro kolik lidí se plánuje (recepty jsou napsané pro 2). Chybí = 2. */
+  people?: number;
   days: number;
   budget: number;
   /** false = bez rozpočtu (plánuje se bez horního limitu ceny). */

@@ -18,9 +18,19 @@ export function PriceLines({ lines }: { lines: PriceLine[] }) {
           </span>
           <b>{l.have ? 'doma' : fmtKcFine(l.cost)}</b>
           <small>
-            {l.have
-              ? 'máš doma, nekupuješ'
-              : `${fmtAmount(l.unit, l.amount)} × ${fmtPrice(l.unitPrice)}/${UNIT_LABEL[l.unit]}${l.onSale ? ' · akce' : ''}`}
+            {l.have ? (
+              'máš doma, nekupuješ'
+            ) : (
+              <>
+                {`${fmtAmount(l.unit, l.amount)} × ${fmtPrice(l.unitPrice)}/${UNIT_LABEL[l.unit]}`}
+                {l.onSale && (
+                  <>
+                    {' · '}
+                    <strong className="akce">AKCE</strong>
+                  </>
+                )}
+              </>
+            )}
           </small>
         </li>
       ))}
