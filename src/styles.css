@@ -1292,48 +1292,160 @@ article.meal {
   border-radius: 12px;
 }
 
-/* výraznější tmavé čáry mezi částmi zadání */
-.fsec {
-  border-top: 5px solid #2b3a32;
-  margin-top: 22px;
-  padding-top: 16px;
+.profiles .refresh {
+  margin-left: auto;
+  min-height: 0;
+  padding: 2px 12px;
+  border-radius: 999px;
+  font-size: 1.1rem;
+  line-height: 1.4;
 }
-@media (prefers-color-scheme: dark) {
-  .fsec {
-    border-top-color: #d3e3d9;
-  }
-}
-:root[data-theme='dark'] .fsec {
-  border-top-color: #d3e3d9;
-}
-.fsec.first {
-  border-top: 0;
+footer .link {
+  min-height: 0;
 }
 
-/* stejné tmavé čáry i v jídelníčku (mezi částmi jídla) */
+/* ---- jednotlivé části jako samostatné bloky (místo tlustých čar) ---- */
+:root {
+  --block-bg: color-mix(in srgb, var(--accent-soft) 38%, var(--card));
+  --block-line: var(--line);
+}
+/* zadání */
+.fsec,
+.fsec.first {
+  border: 1px solid var(--block-line);
+  border-radius: 16px;
+  padding: 14px;
+  margin: 12px 0 0;
+  background: var(--block-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.row.fsec {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 4px 0 0;
+}
+/* jídlo: každá část zvlášť */
+.meal .actions.eaten-row,
+.meal .by-store,
+.meal .where,
+.meal details.ing-details,
+.alts.alts-main,
+.recipe-search,
+.alts.recipe-search {
+  margin: 14px 0 0;
+  padding: 12px;
+  border: 1px solid var(--block-line);
+  border-radius: 16px;
+  background: var(--block-bg);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.meal .where {
+  border-left: 6px solid var(--accent);
+}
 .meal .actions.eaten-row {
-  border-bottom: 5px solid #2b3a32;
-}
-.alts.alts-main {
-  border-top: 5px solid #2b3a32;
-}
-.recipe-search {
-  border-top: 5px solid #2b3a32;
-}
-.meal .by-store {
-  border: 2px solid #2b3a32;
+  display: flex;
+  gap: 8px;
 }
 .meal-head {
-  border-bottom: 3px solid #2b3a32;
+  border-bottom: 1px solid var(--block-line);
 }
-@media (prefers-color-scheme: dark) {
-  .meal .actions.eaten-row,
-  .alts.alts-main,
-  .recipe-search,
-  .meal-head {
-    border-color: #d3e3d9;
-  }
-  .meal .by-store {
-    border-color: #d3e3d9;
-  }
+
+/* podklad mezi bloky je zabarvený, samotné bloky jsou světlé */
+:root {
+  --tray: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --block-bg: var(--card);
+  --block-line: color-mix(in srgb, var(--accent) 22%, var(--line));
+}
+.card:has(> .fsec) {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.card:has(> .fsec) > h2 {
+  margin: 0 0 4px 4px;
+}
+.fsec,
+.fsec.first,
+.meal .actions.eaten-row,
+.meal .by-store,
+.meal .where,
+.meal details.ing-details,
+.alts.alts-main,
+.recipe-search,
+.alts.recipe-search {
+  background: var(--block-bg);
+}
+.row.fsec {
+  background: none;
+}
+
+/* den a chod (Snídaně / Oběd / Večeře) černě */
+.day-title,
+.meal-head .slot {
+  color: var(--text);
+}
+
+/* plán dne bez podkladu – mezi bloky prosvítá fotka ovoce */
+.card.day-card {
+  background: none;
+  border: 0;
+  overflow: visible;
+}
+.day-title {
+  border: 1px solid var(--block-line);
+  border-bottom: 4px solid var(--accent);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.day-card .meals {
+  padding: 14px 0 6px;
+}
+.day-card .meals .meal,
+.day-card .meals .meal:first-child {
+  background: var(--card);
+  border: 1px solid var(--block-line);
+}
+.meal-head {
+  border-radius: 15px 15px 0 0;
+}
+
+/* karta jídla: horní část je bílý blok, mezi bloky prosvítá fotka */
+.day-card .meals .meal,
+.day-card .meals .meal:first-child {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.meal-top {
+  background: var(--card);
+  border: 1px solid var(--block-line);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+.meal-top .meal-head {
+  border-radius: 0;
+}
+
+/* Snědeno uvnitř horního boxu, Suroviny uvnitř boxu s cenami */
+.meal-top .actions.eaten-row {
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.by-store details.ing-details {
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }

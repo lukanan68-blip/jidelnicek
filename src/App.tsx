@@ -146,6 +146,9 @@ export default function App() {
               {x.label}
             </a>
           ))}
+          <button className="refresh" onClick={() => window.location.reload()} aria-label="Načíst novou verzi aplikace" title="Načíst novou verzi">
+            ↻
+          </button>
         </p>
       </header>
 
@@ -199,7 +202,15 @@ export default function App() {
         {tab === 'flyers' && <FlyersTab discounts={discounts} setDiscounts={setDiscounts} prices={prices} today={today} />}
       </main>
 
-      <footer>Data se ukládají jen v tomhle prohlížeči. Ceny jsou orientační odhad.</footer>
+      <footer>
+        Data se ukládají jen v tomhle prohlížeči. Ceny jsou orientační odhad.
+        <br />
+        Verze z {new Date(__BUILD_TIME__).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}
+        {' · '}
+        <button className="link" onClick={() => window.location.reload()}>
+          Načíst novou verzi
+        </button>
+      </footer>
     </div>
   );
 }

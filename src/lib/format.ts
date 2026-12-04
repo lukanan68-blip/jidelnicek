@@ -47,6 +47,7 @@ export function formatShort(iso: string): string {
 export function agoLabel(n: number): string {
   if (n <= 0) return 'dnes';
   if (n === 1) return 'včera';
+  if (n === 2) return 'před dvěma dny';
   return `před ${n} dny`;
 }
 

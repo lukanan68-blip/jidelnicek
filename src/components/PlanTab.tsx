@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { INGREDIENT_MAP, STAPLE_IDS, UNIT_LABEL } from '../data/ingredients';
 import { dishIcon, iconOf } from '../data/icons';
 import { FAST, HOUR, HOUR_HALF, RECIPE_MAP, difficulty, type Recipe } from '../data/recipes';
-import { agoLabel, daysBetween, dnyLabel, lidiLabel, fmtAmount, fmtKc, fmtKcFine, fmtPrice, formatDay, formatShort, inStore, uid } from '../lib/format';
+import { agoLabel, daysBetween, dnyLabel, lidiLabel, fmtAmount, fmtKc, fmtKcFine, fmtPrice, formatDay, inStore, uid } from '../lib/format';
 import {
   amountCost,
   buildLast,
@@ -562,9 +562,62 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
       </li>
     );
   };
+  const seenTracked = tracked.filter((i) => last.ing[i.id]);
+  const seenVeg = veg.filter((i) => last.ing[i.id]);
+  const ingDetails = (
+    <details className="ing-details">
+      <summary>Suroviny pro {lidiLabel(people)}</summary>
+      <ul className="ings">
+        {ings.map(([id, a]) => {
+          const i = INGREDIENT_MAP[id];
+          const best = pf.best(id);
+          return (
+            <li key={id}>
+              <span>
+                <span className="ico" aria-hidden="true">
+                  {iconOf(id)}
+                </span>{' '}
+                {i.name} <em>{fmtAmount(i.unit, a)}</em>
+                {!meal.leftover && !pf.has(id) && packInfo(id, a, pf.eff(id)) && (
+                  <em className="pack">
+                    {' '}
+                    (balení {packInfo(id, a, pf.eff(id))!.label} asi {fmtKc(packInfo(id, a, pf.eff(id))!.cost)})
+                  </em>
+                )}
+                {!meal.leftover && (
+                  <em className="ing-cost">
+                    {' · '}
+                    {pf.has(id) ? 'doma' : fmtKcFine(amountCost(id, a, pf.eff(id)))}
+                  </em>
+                )}
+              </span>
+              {!meal.leftover && (
+                <button
+                  className={`have-btn ${pf.has(id) ? 'on' : ''}`}
+                  aria-pressed={pf.has(id)}
+                  onClick={() => toggleHave(id)}
+                >
+                  {pf.has(id) ? '✓ Mám doma' : 'Mám doma'}
+                </button>
+              )}
+              {best && !meal.leftover && (
+                <span className="tag">
+                  <StoreBadge store={best.store} /> {fmtPrice(best.shelfPrice)}/{UNIT_LABEL[i.unit]}
+                  {best.hint ? ` ${best.hint} – přepočteno` : ''}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+
+
 
   return (
     <article ref={articleRef} className={`meal ${eaten ? 'eaten' : ''}`}>
+      <div className="meal-top">
       <div className="meal-head">
         <span className="slot">
           <span aria-hidden="true">{SLOT_ICON[meal.slot]}</span> {SLOT_LABEL[meal.slot]}
@@ -614,11 +667,11 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
           : `⏱ ${recipe.min} min${recipe.extra ? ` + ${recipe.extra} min samo` : ''}${days > 1 ? ` · uvaříš najednou na ${days} ${dnyLabel(days)}` : ''}`}
       </p>
 
-      {tracked.length > 0 && (
+      {seenTracked.length > 0 && (
         <ul className="rotation">
-          {tracked.map((i) => {
+          {seenTracked.map((i) => {
             const d = last.ing[i.id];
-            const label = d ? `naposledy ${agoLabel(Math.max(0, daysBetween(d, today)))} (${formatShort(d)})` : 'bez záznamu';
+            const label = agoLabel(Math.max(0, daysBetween(d, today)));
             return (
               <li key={i.id} className={i.kind === 'side' ? 'side' : ''}>
                 <b>{i.kind === 'side' ? 'Příloha: ' : ''}{i.name}</b>{' '}
@@ -632,10 +685,10 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
         </ul>
       )}
 
-      {veg.length > 0 && (
+      {seenVeg.length > 0 && (
         <p className="veg-line">
           <b>Zelenina a ovoce:</b>{' '}
-          {veg.map((i, k) => {
+          {seenVeg.map((i, k) => {
             const d = last.ing[i.id];
             return (
               <span key={i.id}>
@@ -644,18 +697,19 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
                 <span className="ico" aria-hidden="true">
                   {iconOf(i.id)}
                 </span>{' '}
-                {d ? agoLabel(Math.max(0, daysBetween(d, today))) : 'bez záznamu'}
+                {agoLabel(Math.max(0, daysBetween(d, today)))}
               </span>
             );
           })}
         </p>
       )}
-
       <div className="actions eaten-row">
         <button className={eaten ? 'done' : ''} onClick={toggleEaten} aria-pressed={eaten}>
           {eaten ? '✓ Snědeno' : 'Snědeno'}
         </button>
       </div>
+      </div>
+
       {byStore && byStore.stores.length > 0 && (
         <div className="by-store">
           <b>Cena jídla, když nakoupíš jen v jednom obchodě:</b>
@@ -694,6 +748,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
               </details>
             </li>
           </ul>
+          {ingDetails}
         </div>
       )}
       {where && (
@@ -731,52 +786,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
       )}
       {meal.leftover && <p className="where">Suroviny jsou nakoupené u prvního dne, kdy se jídlo vaří.</p>}
 
-      <details className="ing-details">
-        <summary>Suroviny pro {lidiLabel(people)}</summary>
-        <ul className="ings">
-          {ings.map(([id, a]) => {
-            const i = INGREDIENT_MAP[id];
-            const best = pf.best(id);
-            return (
-              <li key={id}>
-                <span>
-                  <span className="ico" aria-hidden="true">
-                    {iconOf(id)}
-                  </span>{' '}
-                  {i.name} <em>{fmtAmount(i.unit, a)}</em>
-                  {!meal.leftover && !pf.has(id) && packInfo(id, a, pf.eff(id)) && (
-                    <em className="pack">
-                      {' '}
-                      (balení {packInfo(id, a, pf.eff(id))!.label} asi {fmtKc(packInfo(id, a, pf.eff(id))!.cost)})
-                    </em>
-                  )}
-                  {!meal.leftover && (
-                    <em className="ing-cost">
-                      {' · '}
-                      {pf.has(id) ? 'doma' : fmtKcFine(amountCost(id, a, pf.eff(id)))}
-                    </em>
-                  )}
-                </span>
-                {!meal.leftover && (
-                  <button
-                    className={`have-btn ${pf.has(id) ? 'on' : ''}`}
-                    aria-pressed={pf.has(id)}
-                    onClick={() => toggleHave(id)}
-                  >
-                    {pf.has(id) ? '✓ Mám doma' : 'Mám doma'}
-                  </button>
-                )}
-                {best && !meal.leftover && (
-                  <span className="tag">
-                    <StoreBadge store={best.store} /> {fmtPrice(best.shelfPrice)}/{UNIT_LABEL[i.unit]}
-                    {best.hint ? ` ${best.hint} – přepočteno` : ''}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </details>
+      {!(byStore && byStore.stores.length > 0) && ingDetails}
 
       {!meal.leftover && (
         <div className="alts alts-main">
