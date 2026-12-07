@@ -5,7 +5,7 @@ import type { Discount } from '../lib/types';
  * Platnost se hlídá: po skončení se sleva přestane počítat a zmizí ze seznamu.
  * Aktualizuje se ručně (zadáním „aktualizuj letáky“), obchody neposkytují oficiální data.
  */
-export const LEAFLETS_UPDATED = '2026-12-04';
+export const LEAFLETS_UPDATED = '2026-12-07';
 
 export interface LeafletSource {
   id: string;
@@ -153,6 +153,15 @@ export const LEAFLET_SOURCES: LeafletSource[] = [
     to: '2026-12-13',
     url: 'https://www.lidl.cz/c/akcni-letak/s10008644',
     note: 'Začíná ve čtvrtek, část nabídky (pečeně, gouda, šunka, červená cibule) až od pátku 11. 12. Vybrané základní suroviny, přečtené ručně z obrázků stránek.',
+  },
+  {
+    id: 'albert-50sm',
+    store: 'Albert',
+    title: 'Albert supermarket (50SM akční leták)',
+    from: '2026-12-09',
+    to: '2026-12-15',
+    url: 'https://www.albert.cz/aktualni-letaky',
+    note: 'Vybrané základní suroviny z letáku, přečtené ručně z obrázků stránek. Uzeniny a šunka jen v obsluhovaném úseku. U akcí „s Aplikací“ je uvedená cena bez Aplikace. Část akcí platí jen pá–ne (11.–13. 12.).',
   },
 ];
 
@@ -406,6 +415,33 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'lidl-1210', store: 'Lidl', ingredientId: 'rajcata', price: 49.8, from: '2026-12-10', to: '2026-12-13', label: 'Roma rajčata (500 g, 24,90 Kč)' },
   { source: 'lidl-1210', store: 'Lidl', ingredientId: 'veprova-plec', price: 69.9, from: '2026-12-11', to: '2026-12-13', label: 'Vepřová pečeně bez kosti (1 kg, max. 5 balení)', note: 'pečeně, od pátku 11. 12.' },
   { source: 'lidl-1210', store: 'Lidl', ingredientId: 'cibule', price: 19.9, from: '2026-12-11', to: '2026-12-13', label: 'Cibule červená (1 kg)', note: 'červená cibule, od pátku 11. 12.' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'kureci-prsa', price: 99.9, from: '2026-12-09', to: '2026-12-15', label: 'Kuřecí prsní řízky chlazené (1 kg, max. 5 bal./den)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'kureci-stehna', price: 89.9, from: '2026-12-09', to: '2026-12-15', label: 'Albertovo čerstvé kuřecí horní a spodní stehna mix (1 kg)', note: 'stehna mix' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'kureci-stehna', price: 54.9, from: '2026-12-11', to: '2026-12-13', label: 'Albertovo čerstvé kuřecí zadní čtvrtky (1 kg)', note: 'čtvrtky, jen pá–ne' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'kure-cele', price: 59.9, from: '2026-12-09', to: '2026-12-15', label: 'Albertovo čerstvé kuře bez drobů a 2 čtvrtky (1 kg)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'veprova-plec', price: 69.9, from: '2026-12-09', to: '2026-12-15', label: 'Vepřová pečeně bez kosti v celku (1 kg)', note: 'pečeně' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'veprova-plec', price: 149.9, from: '2026-12-09', to: '2026-12-15', label: 'Albertovo čerstvé vepřová krkovice bez kosti – plátky (1 kg)', note: 'krkovice, plátky' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'hoveze', price: 249.0, from: '2026-12-09', to: '2026-12-15', label: 'Hovězí přední bez kosti – kližka (1 kg)', note: 'kližka' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'sunka', price: 169.0, from: '2026-12-09', to: '2026-12-15', label: 'Vepřová šunka dušená Idema (100 g, 16,90 Kč)', note: 'standardní jakost, jen obsluhovaný úsek' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'sunka', price: 169.0, from: '2026-12-09', to: '2026-12-15', label: 'Kuřecí prsní šunka (100 g, 16,90 Kč)', note: 'kuřecí šunka, jen obsluhovaný úsek' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'sunka', price: 199.0, from: '2026-12-09', to: '2026-12-15', label: 'Le & Co šunka nejvyšší jakosti (100 g, 19,90 Kč)', note: 'jen obsluhovaný úsek' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'klobasa', price: 133.12, from: '2026-12-09', to: '2026-12-15', label: 'Vinná klobása (450 g, 59,90 Kč)', note: 'syrová klobása, masný polotovar' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'losos', price: 289.0, from: '2026-12-09', to: '2026-12-15', label: 'Losos čerstvý – filet s kůží (100 g, 28,90 Kč)', note: 'dříve 53,50 Kč/100 g' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'vejce', price: 2.67, from: '2026-12-09', to: '2026-12-15', label: 'Albert vejce z podestýlky M (30 ks, 79,90 Kč bez Aplikace)', note: 's Aplikací 2,33 Kč/ks, max. 3 balení denně' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'mleko', price: 11.9, from: '2026-12-09', to: '2026-12-15', label: 'Trvanlivé mléko 1,5 % (1 l)', note: 'vybrané druhy' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'mleko', price: 8.9, from: '2026-12-11', to: '2026-12-13', label: 'Trvanlivé mléko 1,5 % (1 l)', note: 'jen pá–ne' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'tvaroh', price: 18.9, from: '2026-12-09', to: '2026-12-15', label: 'Madeta Jihočeský tvaroh polotučný (250 g)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'zakysana-smetana', price: 20.8, from: '2026-12-09', to: '2026-12-15', label: 'Olma kysaná smetana 16 % (200 g, 21,90 Kč)', note: 'cena přepočtená na 190 g' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'eidam', price: 159.8, from: '2026-12-09', to: '2026-12-15', label: 'Albert eidam 45 % (500 g, 79,90 Kč bez Aplikace)', note: 's Aplikací 74,90 Kč za 500 g' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'hermelin', price: 260.0, from: '2026-12-09', to: '2026-12-15', label: 'Madeta balkánský sýr (115 g, 29,90 Kč)', note: 'balkánský sýr' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'mozzarella', price: 199.2, from: '2026-12-09', to: '2026-12-15', label: 'Galbani mozzarella (125 g, 24,90 Kč)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'mouka', price: 9.9, from: '2026-12-09', to: '2026-12-15', label: 'Albert hladká mouka (1 kg)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'brambory', price: 19.96, from: '2026-12-09', to: '2026-12-15', label: 'Excellent brambory konzumní pozdní (2,5 kg, 49,90 Kč)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'mrkev', price: 14.9, from: '2026-12-09', to: '2026-12-15', label: 'Mrkev (1 kg)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'paprika', price: 79.9, from: '2026-12-09', to: '2026-12-15', label: 'Paprika červená (1 kg)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'okurka', price: 13.9, from: '2026-12-09', to: '2026-12-15', label: 'Okurka salátová hadovka (1 ks)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'jablka', price: 26.9, from: '2026-12-09', to: '2026-12-15', label: 'Jablka Gala skládaná (1 kg)' },
+  { source: 'albert-50sm', store: 'Albert', ingredientId: 'salat', price: 24.9, from: '2026-12-11', to: '2026-12-13', label: 'Albert salát ledový (1 ks, bez Aplikace)', note: 's Aplikací 19,90 Kč, jen pá–ne' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
