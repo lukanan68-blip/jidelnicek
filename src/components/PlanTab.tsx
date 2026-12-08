@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { INGREDIENT_MAP, STAPLE_IDS, UNIT_LABEL } from '../data/ingredients';
 import { dishIcon, iconOf } from '../data/icons';
 import { FAST, HOUR, HOUR_HALF, RECIPE_MAP, difficulty, type Recipe } from '../data/recipes';
-import { agoLabel, daysBetween, dnyLabel, lidiLabel, fmtAmount, fmtKc, fmtKcFine, fmtPrice, formatDay, inStore, uid } from '../lib/format';
+import { addDays, agoLabel, daysBetween, dnyLabel, lidiLabel, fmtAmount, fmtKc, fmtKcFine, fmtPrice, formatDay, formatShort, inStore, uid } from '../lib/format';
 import {
   amountCost,
   buildLast,
@@ -465,7 +465,11 @@ interface MealProps {
 function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, today, setShopStore, toggleHave, onChoose, onPick, onMore }: MealProps) {
   const recipe = RECIPE_MAP[meal.recipeId];
   const key = `${plan.id}:${dayIdx}:${meal.slot}`;
-  const eaten = history.some((h) => h.source === key);
+  // u jednoho chodu může být zapsáno víc jídel (např. oběd od čtvrtka do soboty a jiný od pondělí)
+  const isMine = (h: { source?: string }) => h.source === key || !!h.source?.startsWith(`${key}#`);
+  const srcKey = `${key}#${meal.recipeId}`;
+  const isCurrent = (h: { source?: string; recipeId?: string }) => isMine(h) && h.recipeId === meal.recipeId;
+  const eaten = history.some(isCurrent);
   const last = useMemo(() => buildLast(history, key), [history, key]);
   const days = mealMult(meal);
   const people = plan.settings.people ?? 2;
@@ -482,17 +486,48 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
 
   const veg = ings.map(([id]) => INGREDIENT_MAP[id]).filter((i) => i.kind === 'veg' && !STAPLE_IDS.has(i.id));
 
-  function toggleEaten() {
-    if (eaten) {
-      setHistory((h) => h.filter((e) => e.source !== key));
-    } else {
-      const when = date > today ? today : date;
-      setHistory((h) => [
-        ...h,
-        { id: uid(), date: when, recipeId: recipe.id, ingredientIds: ings.map(([id]) => id), source: key },
-      ]);
+  const eatenEntries = history.filter(isCurrent);
+  const eatenDates = eatenEntries.map((h) => h.date).sort();
+  const defaultFrom = date > today ? today : date;
+  const defaultSel = (): string[] => {
+    const out: string[] = [];
+    for (let k = 0; k < Math.min(14, Math.max(1, days)); k++) {
+      const d = addDays(defaultFrom, k);
+      if (d <= today) out.push(d);
     }
+    return out.length ? out : [today];
+  };
+  const [picking, setPicking] = useState(false);
+  const [sel, setSel] = useState<string[]>([]);
+
+  function openPicker() {
+    setSel(eatenDates.length ? [...new Set(eatenDates)] : defaultSel());
+    setPicking(true);
   }
+  const toggleSel = (d: string) => setSel((x) => (x.includes(d) ? x.filter((y) => y !== d) : [...x, d].sort()));
+  function saveEaten() {
+    if (sel.length === 0) return;
+    const ids = ings.map(([id]) => id);
+    setHistory((h) => [
+      ...h.filter((e) => !isCurrent(e)),
+      ...sel.map((d) => ({ id: uid(), date: d, recipeId: recipe.id, ingredientIds: ids, source: srcKey })),
+    ]);
+    setPicking(false);
+  }
+  function cancelEaten() {
+    setHistory((h) => h.filter((e) => !isCurrent(e)));
+    setPicking(false);
+  }
+  const otherEaten = (() => {
+    const m = new Map<string, string[]>();
+    for (const h of history) {
+      if (!isMine(h) || isCurrent(h) || !h.recipeId) continue;
+      m.set(h.recipeId, [...(m.get(h.recipeId) ?? []), h.date]);
+    }
+    return [...m.entries()].map(([rid, ds]) => ({ rid, name: RECIPE_MAP[rid]?.name ?? 'Jiné jídlo', dates: ds.sort() }));
+  })();
+  const removeOther = (rid: string) => setHistory((h) => h.filter((e) => !(isMine(e) && e.recipeId === rid)));
+  const eatenLabel = [...new Set(eatenDates)].map((d) => formatShort(d)).join(', ');
 
   const [query, setQuery] = useState('');
   // po výběru jiného jídla zůstane stránka u tohoto chodu (dřív po výměně skočila jinam, třeba k večeři)
@@ -704,10 +739,67 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
         </p>
       )}
       <div className="actions eaten-row">
-        <button className={eaten ? 'done' : ''} onClick={toggleEaten} aria-pressed={eaten}>
-          {eaten ? '✓ Snědeno' : 'Snědeno'}
-        </button>
+        {picking ? (
+          <div className="eaten-pick">
+            <b>Kdy jsi to jedl? <span className="muted">(můžeš víc dní)</span></b>
+            <div className="eaten-chips">
+              {[...new Set([...Array.from({ length: 5 }, (_, k) => addDays(today, -k)), ...sel])]
+                .sort()
+                .reverse()
+                .map((d) => {
+                  const n = daysBetween(d, today);
+                  const lab = n === 0 ? 'Dnes' : n === 1 ? 'Včera' : n > 1 && n <= 4 ? `Před ${n} dny` : formatShort(d);
+                  const on = sel.includes(d);
+                  return (
+                    <button key={d} className={`day-chip ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => toggleSel(d)}>
+                      {on ? '✓ ' : ''}
+                      {lab}
+                    </button>
+                  );
+                })}
+            </div>
+            <label className="eaten-other">
+              Jiné datum
+              <input
+                type="date"
+                value=""
+                max={today}
+                onChange={(e) => e.target.value && setSel((x) => (x.includes(e.target.value) ? x : [...x, e.target.value].sort()))}
+              />
+            </label>
+            <div className="eaten-btns">
+              <button className="primary" onClick={saveEaten} disabled={sel.length === 0}>
+                Uložit
+              </button>
+              <button onClick={() => setPicking(false)}>Zavřít</button>
+            </div>
+          </div>
+        ) : eaten ? (
+          <>
+            <span className="eaten-done">✓ Snědeno {eatenLabel}</span>
+            <button onClick={openPicker}>Změnit</button>
+            <button onClick={cancelEaten}>Zrušit</button>
+          </>
+        ) : (
+          <button onClick={openPicker} aria-pressed={false}>
+            Snědeno
+          </button>
+        )}
       </div>
+      {otherEaten.length > 0 && (
+          <ul className="eaten-others">
+            {otherEaten.map((o) => (
+              <li key={o.rid}>
+                <span>
+                  Zapsáno také: <b>{o.name}</b> ({[...new Set(o.dates)].map((d) => formatShort(d)).join(', ')})
+                </span>
+                <button className="mini" onClick={() => removeOther(o.rid)} aria-label={`Smazat záznam ${o.name}`}>
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {byStore && byStore.stores.length > 0 && (
@@ -729,7 +821,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
                     </span>
                     <b>{fmtKc(s.total)}</b>
                   </summary>
-                  <PriceLines lines={s.lines} />
+                  <PriceLines lines={s.lines} onToggleHave={toggleHave} />
                   <button className="mini" onClick={() => setShopStore(pf.store === s.store ? '' : s.store)}>
                     {pf.store === s.store ? 'Zrušit nákup jen v jednom obchodě' : `Nakupovat jen ${inStore(s.store)}`}
                   </button>
@@ -744,7 +836,7 @@ function MealCard({ plan, dayIdx, date, meal, history, setHistory, pf, pfAll, to
                   </span>
                   <b>{fmtKc(byStore.base)}</b>
                 </summary>
-                <PriceLines lines={byStore.baseLines} />
+                <PriceLines lines={byStore.baseLines} onToggleHave={toggleHave} />
               </details>
             </li>
           </ul>

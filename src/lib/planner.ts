@@ -147,7 +147,7 @@ export function buildLast(history: HistoryEntry[], excludeSource?: string): Last
   const ing: Record<string, string> = {};
   const rec: Record<string, string> = {};
   for (const h of history) {
-    if (excludeSource && h.source === excludeSource) continue;
+    if (excludeSource && (h.source === excludeSource || h.source?.startsWith(`${excludeSource}#`))) continue;
     for (const id of h.ingredientIds) if (!ing[id] || ing[id] < h.date) ing[id] = h.date;
     if (h.recipeId && (!rec[h.recipeId] || rec[h.recipeId] < h.date)) rec[h.recipeId] = h.date;
   }

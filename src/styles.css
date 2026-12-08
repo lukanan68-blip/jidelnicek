@@ -1449,3 +1449,102 @@ footer .link {
   background: none;
   box-shadow: none;
 }
+
+/* Snědeno: výběr dnů, nic se neztmavuje */
+.meal.eaten {
+  opacity: 1;
+}
+.eaten-done {
+  font-weight: 700;
+  color: var(--accent-dark);
+  margin-right: auto;
+}
+.meal-top .actions.eaten-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.eaten-pick {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.eaten-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.eaten-dates label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.eaten-dates input {
+  min-width: 0;
+}
+.eaten-btns {
+  display: flex;
+  gap: 8px;
+}
+/* Mám doma přímo v rozepsané ceně, uprostřed řádku */
+.lines li {
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+}
+.lines li.total {
+  grid-template-columns: 1fr auto;
+}
+.lines .ln-have {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+}
+.eaten-done {
+  flex: 1 1 100%;
+  margin-right: 0;
+}
+.eaten-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.eaten-chips .day-chip {
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.9rem;
+}
+.eaten-chips .day-chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.eaten-other {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.eaten-other input {
+  min-width: 0;
+}
+.eaten-others {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.eaten-others li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.eaten-others .mini {
+  min-height: 32px;
+  min-width: 32px;
+}
