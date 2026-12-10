@@ -35,6 +35,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'bucek', name: 'Vepřový bůček / slanina', unit: 'kg', price: 160, kind: 'protein' },
   { id: 'mlete', name: 'Mleté maso (mix)', unit: 'kg', price: 170, kind: 'protein' },
   { id: 'veprova-plec', name: 'Vepřová plec', unit: 'kg', price: 165, kind: 'protein' },
+  { id: 'veprova-panenka', name: 'Vepřová panenka', unit: 'kg', price: 260, kind: 'protein' },
   { id: 'klobasa', name: 'Klobása / párky', unit: 'kg', price: 200, kind: 'protein' },
   { id: 'sunka', name: 'Šunka', unit: 'kg', price: 250, kind: 'protein' },
   { id: 'ryba', name: 'Rybí filé (mražené)', unit: 'kg', price: 220, kind: 'protein' },
@@ -62,6 +63,7 @@ export const INGREDIENTS: Ingredient[] = [
   { id: 'cuketa', name: 'Cuketa', unit: 'kg', price: 50, kind: 'veg' },
   { id: 'porek', name: 'Pórek', unit: 'kg', price: 35, kind: 'veg' },
   { id: 'celer', name: 'Celer', unit: 'kg', price: 45, kind: 'veg' },
+  { id: 'petrzel', name: 'Petržel (kořen)', unit: 'kg', price: 60, kind: 'veg' },
   { id: 'cesnek', name: 'Česnek (hlavička)', unit: 'ks', price: 8, kind: 'veg' },
   { id: 'mrkev', name: 'Mrkev', unit: 'kg', price: 25, kind: 'veg' },
   { id: 'paprika', name: 'Paprika', unit: 'kg', price: 95, kind: 'veg' },
@@ -96,7 +98,7 @@ export const INGREDIENT_MAP: Record<string, Ingredient> = Object.fromEntries(
 export const PACKS: Record<string, number> = {
   ryze: 500, brambory: 1000, testoviny: 500, kuskus: 500, bulgur: 500, pohanka: 500, knedliky: 1000, chleb: 500,
   tortilla: 8, vlocky: 500,
-  'kureci-prsa': 500, 'kureci-stehna': 800, 'kure-cele': 1300, hoveze: 400, bucek: 300, mlete: 500, 'veprova-plec': 500,
+  'kureci-prsa': 500, 'kureci-stehna': 800, 'kure-cele': 1300, hoveze: 400, bucek: 300, mlete: 500, 'veprova-plec': 500, 'veprova-panenka': 400,
   klobasa: 250, sunka: 100, ryba: 400, losos: 250, vejce: 10, cocka: 500, 'cervena-cocka': 500,
   eidam: 100, mozzarella: 125, parmezan: 100, hermelin: 100, mleko: 1000,
   spenat: 450, hrasek: 450, zampiony: 250, cibule: 1000, mrkev: 1000, strouhanka: 200, mouka: 1000,
@@ -120,6 +122,7 @@ export const MEAT_IDS = new Set([
   'kure-cele',
   'mlete',
   'veprova-plec',
+  'veprova-panenka',
   'bucek',
   'hoveze',
   'klobasa',
@@ -136,7 +139,7 @@ export const HISTORY_GROUPS: { title: string; ids: string[] }[] = [
   { title: 'Přílohy', ids: INGREDIENTS.filter((i) => i.kind === 'side').map((i) => i.id) },
   {
     title: 'Maso a ryby',
-    ids: ['kureci-prsa', 'kureci-stehna', 'kure-cele', 'mlete', 'veprova-plec', 'bucek', 'hoveze', 'klobasa', 'sunka', 'ryba', 'losos', 'tunak'],
+    ids: ['kureci-prsa', 'kureci-stehna', 'kure-cele', 'mlete', 'veprova-plec', 'veprova-panenka', 'bucek', 'hoveze', 'klobasa', 'sunka', 'ryba', 'losos', 'tunak'],
   },
   { title: 'Vejce a luštěniny', ids: ['vejce', 'cocka', 'cervena-cocka', 'cizrna', 'fazole'] },
   {
