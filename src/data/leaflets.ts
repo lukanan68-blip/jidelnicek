@@ -5,7 +5,7 @@ import type { Discount } from '../lib/types';
  * Platnost se hlídá: po skončení se sleva přestane počítat a zmizí ze seznamu.
  * Aktualizuje se ručně (zadáním „aktualizuj letáky“), obchody neposkytují oficiální data.
  */
-export const LEAFLETS_UPDATED = '2026-12-09';
+export const LEAFLETS_UPDATED = '2026-12-11';
 
 export interface LeafletSource {
   id: string;
@@ -171,6 +171,24 @@ export const LEAFLET_SOURCES: LeafletSource[] = [
     to: '2026-12-15',
     url: 'https://prodejny.kaufland.cz/letak.html',
     note: 'Nabídka prodejny Brno-Ponava (CZ4310) spárovaná s cenami z přehledu nabídky. Platnost se u položek liší (někde jen čt–ne nebo pá–ne).',
+  },
+  {
+    id: 'lidl-1214',
+    store: 'Lidl',
+    title: 'Lidl akční leták (pondělí 14.–16. 12.)',
+    from: '2026-12-14',
+    to: '2026-12-16',
+    url: 'https://www.lidl.cz/c/akcni-letak/s10008644',
+    note: 'Začíná v pondělí. Vybrané základní suroviny, přečtené ručně z obrázků stránek. Maso, losos a řízky z kýty platí do 24. 12.',
+  },
+  {
+    id: 'lidl-1217',
+    store: 'Lidl',
+    title: 'Lidl akční leták (čtvrtek 17.–20. 12.)',
+    from: '2026-12-17',
+    to: '2026-12-20',
+    url: 'https://www.lidl.cz/c/akcni-letak/s10008644',
+    note: 'Začíná ve čtvrtek, vepřová kýta až od pátku 18. 12. Vybrané základní suroviny, přečtené ručně z obrázků stránek. Maso a zelenina platí do 24. 12.',
   },
 ];
 
@@ -491,6 +509,38 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'kaufland-1209', store: 'Kaufland', ingredientId: 'ryze', price: 34.9, from: '2026-12-09', to: '2026-12-15', label: 'Lagris rýže parboiled (1 kg)' },
   { source: 'kaufland-1209', store: 'Kaufland', ingredientId: 'mouka', price: 10.9, from: '2026-12-09', to: '2026-12-15', label: 'K-Jarmark mouka (900 g / 1 kg, 10,90 Kč)', note: 'balení 900 g nebo 1 kg' },
   { source: 'kaufland-1209', store: 'Kaufland', ingredientId: 'protlak', price: 11.9, from: '2026-12-09', to: '2026-12-15', label: 'K-Classic rajčatový protlak (140 g)' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'losos', price: 289.0, from: '2026-12-14', to: '2026-12-24', label: 'Losos obecný – filet (100 g, 28,90 Kč, max. 5 balení)', note: 'platí do 24. 12.' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'kureci-stehna', price: 59.9, from: '2026-12-14', to: '2026-12-24', label: 'Kuřecí zadní čtvrtky (1 kg)', note: 'čtvrtky, platí do 24. 12.' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'veprova-plec', price: 59.9, from: '2026-12-14', to: '2026-12-24', label: 'Vepřová plec bez kosti v celku (1 kg, max. 5 balení)', note: 'plec, platí do 24. 12.' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'veprova-plec', price: 129.9, from: '2026-12-14', to: '2026-12-24', label: 'Vepřové řízky z kýty (1 kg)', note: 'řízky z kýty, platí do 24. 12.' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'mlete', price: 89.9, from: '2026-12-14', to: '2026-12-24', label: 'Mleté vepřové maso (1 kg)', note: 'vepřové, platí do 24. 12.' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'tvaroh', price: 14.95, from: '2026-12-14', to: '2026-12-16', label: 'Pilos polotučný tvaroh (500 g, 29,90 Kč)', note: 'cena přepočtená na 250 g' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'mozzarella', price: 127.2, from: '2026-12-14', to: '2026-12-16', label: 'Pilos mozzarella classic / light (220 g, 15,90 Kč)', note: 'cena za odkapanou hmotnost' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'eidam', price: 130.62, from: '2026-12-14', to: '2026-12-16', label: 'Pilos eidam blok (650 g, 84,90 Kč)' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'hermelin', price: 149.83, from: '2026-12-14', to: '2026-12-16', label: 'Pilos balkánský sýr (3 × 200 g, 89,90 Kč)', note: 'balkánský sýr' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'sunka', price: 224.75, from: '2026-12-14', to: '2026-12-16', label: 'Pikok Pure šunka nejvyšší jakosti (400 g, 89,90 Kč)' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'klobasa', price: 99.5, from: '2026-12-14', to: '2026-12-16', label: 'Pikok vepřové párečky (200 g, 19,90 Kč)', note: 'párečky' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'kukurice', price: 16.9, from: '2026-12-14', to: '2026-12-16', label: 'Freshona kukuřice sladká (300 g)' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'mouka', price: 19.95, from: '2026-12-14', to: '2026-12-16', label: 'Babiččina volba hladká / polohrubá mouka (2 kg, 39,90 Kč)' },
+  { source: 'lidl-1214', store: 'Lidl', ingredientId: 'veprova-plec', price: 59.9, from: '2026-12-18', to: '2026-12-24', label: 'Vepřová kýta bez kosti (1 kg, max. 5 balení)', note: 'kýta, od pátku 18. 12., platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'kureci-prsa', price: 99.9, from: '2026-12-17', to: '2026-12-24', label: 'Kuřecí prsní řízky XXL (1 kg, max. 5 balení)', note: 'platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'hoveze', price: 259.9, from: '2026-12-17', to: '2026-12-24', label: 'Hovězí karabáček bez kosti v celku (1 kg)', note: 'karabáček, platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'mlete', price: 99.9, from: '2026-12-17', to: '2026-12-24', label: 'Mělněné maso mix (1 kg)', note: 'mix, platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'vejce', price: 2.25, from: '2026-12-17', to: '2026-12-20', label: 'Podestýlková vejce M (20 ks, 44,90 Kč, max. 3 balení)' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'mleko', price: 11.9, from: '2026-12-17', to: '2026-12-20', label: 'Pilos trvanlivé mléko plnotučné (1 l)' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'sunka', price: 199.0, from: '2026-12-17', to: '2026-12-20', label: 'Pikok řeznická šunka nejvyšší jakosti (100 g, 19,90 Kč)' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'klobasa', price: 149.75, from: '2026-12-17', to: '2026-12-20', label: 'Pikok vídeňské párky (400 g, 59,90 Kč)', note: 'vídeňské párky' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'zakysana-smetana', price: 11.83, from: '2026-12-17', to: '2026-12-20', label: 'Pilos zakysaná smetana 16 % (400 g, 24,90 Kč)', note: 'cena přepočtená na 190 g' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'smetana', price: 10.9, from: '2026-12-17', to: '2026-12-20', label: 'Pilos smetana na vaření 12 % (200 g)' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'ryba', price: 159.9, from: '2026-12-17', to: '2026-12-20', label: 'Nowaco rybí filé (1 kg)', note: 'mražené' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'brambory', price: 9.98, from: '2026-12-17', to: '2026-12-24', label: 'Brambory salátové (5 kg, 49,90 Kč)', note: 'platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'mrkev', price: 14.9, from: '2026-12-17', to: '2026-12-24', label: 'Mrkev (1 kg)', note: 'platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'celer', price: 14.9, from: '2026-12-17', to: '2026-12-24', label: 'Celer (1 kg)', note: 'platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'avokado', price: 19.9, from: '2026-12-17', to: '2026-12-20', label: 'Avokádo Hass (1 ks)' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'zeli', price: 19.8, from: '2026-12-17', to: '2026-12-24', label: 'Chef Select kysané zelí chlazené (500 g, 9,90 Kč)', note: 'kysané zelí, platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'spenat', price: 26.44, from: '2026-12-17', to: '2026-12-24', label: 'Freshona špenátový protlak (450 g, 11,90 Kč)', note: 'mražený špenátový protlak, platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'knedliky', price: 38.17, from: '2026-12-17', to: '2026-12-24', label: 'Chef Select houskový knedlík (600 g, 22,90 Kč)', note: 'platí do 24. 12.' },
+  { source: 'lidl-1217', store: 'Lidl', ingredientId: 'strouhanka', price: 27.8, from: '2026-12-17', to: '2026-12-20', label: 'Belbake strouhanka (500 g, 13,90 Kč)' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
