@@ -5,7 +5,7 @@ import type { Discount } from '../lib/types';
  * Platnost se hlídá: po skončení se sleva přestane počítat a zmizí ze seznamu.
  * Aktualizuje se ručně (zadáním „aktualizuj letáky“), obchody neposkytují oficiální data.
  */
-export const LEAFLETS_UPDATED = '2026-12-16';
+export const LEAFLETS_UPDATED = '2026-12-18';
 
 export interface LeafletSource {
   id: string;
@@ -207,6 +207,24 @@ export const LEAFLET_SOURCES: LeafletSource[] = [
     to: '2026-12-20',
     url: 'https://prodejny.kaufland.cz/letak.html',
     note: 'Nabídka prodejny Brno-Ponava (CZ4310) spárovaná s cenami z přehledu nabídky. Platnost se u položek liší (někde jen čt–ne nebo pá–ne).',
+  },
+  {
+    id: 'albert-52sm',
+    store: 'Albert',
+    title: 'Albert supermarket (52SM akční leták)',
+    from: '2026-12-21',
+    to: '2026-12-24',
+    url: 'https://www.albert.cz/aktualni-letaky',
+    note: 'Platí od pondělí do Štědrého dne, 25.–26. 12. zavřeno. Vybrané základní suroviny z letáku, přečtené ručně z obrázků stránek. Uzeniny a šunka jen v obsluhovaném úseku. U akcí „s Aplikací“ je uvedená cena bez Aplikace.',
+  },
+  {
+    id: 'lidl-1221',
+    store: 'Lidl',
+    title: 'Lidl akční leták (pondělí 21.–24. 12.)',
+    from: '2026-12-21',
+    to: '2026-12-24',
+    url: 'https://www.lidl.cz/c/akcni-letak/s10008644',
+    note: 'Začíná v pondělí, 24. 12. jen do 11:30, 25.–26. 12. zavřeno. Vybrané základní suroviny, přečtené ručně z obrázků stránek. U akcí „s Lidl Plus“ je uvedená cena bez Lidl Plus.',
   },
 ];
 
@@ -615,6 +633,41 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'kaufland-1216', store: 'Kaufland', ingredientId: 'mouka', price: 9.9, from: '2026-12-16', to: '2026-12-20', label: 'K-Classic mouka pšeničná (1 kg)' },
   { source: 'kaufland-1216', store: 'Kaufland', ingredientId: 'strouhanka', price: 33.8, from: '2026-12-16', to: '2026-12-20', label: 'K-Classic strouhanka (500 g, 16,90 Kč)' },
   { source: 'kaufland-1216', store: 'Kaufland', ingredientId: 'vlocky', price: 35.8, from: '2026-12-16', to: '2026-12-20', label: 'Emco ovesné vločky (500 g, 17,90 Kč)' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'kureci-prsa', price: 89.9, from: '2026-12-21', to: '2026-12-24', label: 'Kuřecí prsní řízky chlazené (1 kg, max. 5 bal./den)' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'kureci-stehna', price: 89.9, from: '2026-12-21', to: '2026-12-24', label: 'Albertovo čerstvé kuřecí horní a spodní stehna mix (1 kg)', note: 'stehna mix' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'veprova-plec', price: 64.9, from: '2026-12-21', to: '2026-12-24', label: 'Vepřová pečeně bez kosti v celku (1 kg, max. 5 bal./den)', note: 'pečeně' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'veprova-plec', price: 149.9, from: '2026-12-21', to: '2026-12-24', label: 'Vepřové řízky z kýty (1 kg)', note: 'řízky z kýty' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'hoveze', price: 249.0, from: '2026-12-21', to: '2026-12-24', label: 'Hovězí přední bez kosti – kližka (1 kg)', note: 'kližka' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'klobasa', price: 133.12, from: '2026-12-21', to: '2026-12-24', label: 'Vinná klobása (450 g, 59,90 Kč)', note: 'syrová klobása, masný polotovar' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'sunka', price: 139.0, from: '2026-12-21', to: '2026-12-24', label: 'Albertovo uzenářství šunka standard (100 g, 13,90 Kč)', note: 'standardní jakost, jen obsluhovaný úsek' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'sunka', price: 169.0, from: '2026-12-21', to: '2026-12-24', label: 'Vepřová euro šunka standardní jakost (100 g, 16,90 Kč)', note: 'jen obsluhovaný úsek' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'sunka', price: 199.0, from: '2026-12-21', to: '2026-12-24', label: 'Premium vepřová šunka nejvyšší jakosti (100 g, 19,90 Kč)', note: 'jen obsluhovaný úsek' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'losos', price: 269.0, from: '2026-12-21', to: '2026-12-24', label: 'Losos čerstvý – filet s kůží (100 g, 26,90 Kč, max. 10 bal./den)', note: 'dříve 53,50 Kč/100 g' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'mleko', price: 16.9, from: '2026-12-21', to: '2026-12-24', label: 'Madeta trvanlivé mléko 3,5 % (1 l, bez Aplikace)', note: 's Aplikací 11,90 Kč' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'banany', price: 24.9, from: '2026-12-21', to: '2026-12-24', label: 'Banány (1 kg, bez Aplikace)', note: 's Aplikací 17,90 Kč' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'eidam', price: 147.6, from: '2026-12-21', to: '2026-12-24', label: 'Albert eidam 45 % (250 g, 36,90 Kč)' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'parmezan', price: 399.0, from: '2026-12-21', to: '2026-12-24', label: 'Excellent Grana Padano DOP 32 % (100 g, 39,90 Kč)', note: 'Grana Padano' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'mrkev', price: 13.9, from: '2026-12-21', to: '2026-12-24', label: 'Mrkev volná (1 kg)' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'brambory', price: 13.98, from: '2026-12-21', to: '2026-12-24', label: 'Albert brambory konzumní pozdní (5 kg, 69,90 Kč)' },
+  { source: 'albert-52sm', store: 'Albert', ingredientId: 'rajcata', price: 79.8, from: '2026-12-21', to: '2026-12-24', label: 'Albert rajčata cherry oválná (500 g, 39,90 Kč)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'banany', price: 17.9, from: '2026-12-21', to: '2026-12-24', label: 'Banány (1 kg, max. 3 kg na nákup, bez Lidl Plus)', note: 's Lidl Plus 14,90 Kč' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'losos', price: 269.0, from: '2026-12-21', to: '2026-12-24', label: 'Losos obecný – filet s kůží (100 g, 26,90 Kč, max. 5 balení)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'kureci-prsa', price: 99.9, from: '2026-12-21', to: '2026-12-24', label: 'Kuřecí prsní řízky XXL (1 kg, max. 5 balení)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'kureci-stehna', price: 84.9, from: '2026-12-21', to: '2026-12-24', label: 'Kuřecí stehna a křídla mix (1 kg, rodinné balení)', note: 'stehna a křídla mix' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'veprova-plec', price: 129.9, from: '2026-12-21', to: '2026-12-24', label: 'Vepřové řízky z kýty (1 kg, 9 plátků)', note: 'řízky z kýty' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'klobasa', price: 109.9, from: '2026-12-21', to: '2026-12-24', label: 'Vinná klobása (1 kg)', note: 'syrová klobása' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'sunka', price: 124.5, from: '2026-12-21', to: '2026-12-24', label: 'Pikok dušená šunka standard (200 g, 24,90 Kč)', note: 'standardní jakost' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'ryba', price: 169.8, from: '2026-12-21', to: '2026-12-24', label: 'Ocean Sea aljašská treska filety (500 g, 84,90 Kč)', note: 'mražené' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'mozzarella', price: 139.0, from: '2026-12-21', to: '2026-12-24', label: 'Pilos mozzarella (100 g, 13,90 Kč)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'tvaroh', price: 14.9, from: '2026-12-21', to: '2026-12-24', label: 'Olma olomoucký tvaroh odtučněný (250 g)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'eidam', price: 159.8, from: '2026-12-21', to: '2026-12-24', label: 'Zlatý sýr gouda plátky (500 g, 79,90 Kč)', note: 'gouda' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'eidam', price: 139.0, from: '2026-12-21', to: '2026-12-24', label: 'Lacrum eidam plátky 30 % (100 g, 13,90 Kč)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'hrasek', price: 44.22, from: '2026-12-21', to: '2026-12-24', label: 'Freshona hrášek (450 g, 19,90 Kč)', note: 'mražený' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'testoviny', price: 31.8, from: '2026-12-21', to: '2026-12-24', label: 'Combino semolinové těstoviny (500 g, 15,90 Kč bez Lidl Plus)', note: 's Lidl Plus 12,90 Kč' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'ryze', price: 27.98, from: '2026-12-21', to: '2026-12-24', label: 'Arax rýže bílá dlouhozrnná (5 kg, 139,90 Kč)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'strouhanka', price: 39.8, from: '2026-12-21', to: '2026-12-24', label: 'Penam strouhanka (500 g, 19,90 Kč)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'mouka', price: 19.9, from: '2026-12-21', to: '2026-12-24', label: 'Babiččina volba hladká / polohrubá mouka (1 kg)' },
+  { source: 'lidl-1221', store: 'Lidl', ingredientId: 'chleb', price: 43.8, from: '2026-12-21', to: '2026-12-24', label: 'Tastino světlý toustový chléb (500 g, 21,90 Kč)' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
