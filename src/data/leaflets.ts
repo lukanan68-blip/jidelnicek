@@ -5,7 +5,7 @@ import type { Discount } from '../lib/types';
  * Platnost se hlídá: po skončení se sleva přestane počítat a zmizí ze seznamu.
  * Aktualizuje se ručně (zadáním „aktualizuj letáky“), obchody neposkytují oficiální data.
  */
-export const LEAFLETS_UPDATED = '2026-12-18';
+export const LEAFLETS_UPDATED = '2026-12-21';
 
 export interface LeafletSource {
   id: string;
@@ -225,6 +225,15 @@ export const LEAFLET_SOURCES: LeafletSource[] = [
     to: '2026-12-24',
     url: 'https://www.lidl.cz/c/akcni-letak/s10008644',
     note: 'Začíná v pondělí, 24. 12. jen do 11:30, 25.–26. 12. zavřeno. Vybrané základní suroviny, přečtené ručně z obrázků stránek. U akcí „s Lidl Plus“ je uvedená cena bez Lidl Plus.',
+  },
+  {
+    id: 'kaufland-1221',
+    store: 'Kaufland',
+    title: 'Kaufland Brno-Ponava (týdenní nabídka od 21. 12.)',
+    from: '2026-12-21',
+    to: '2026-12-27',
+    url: 'https://prodejny.kaufland.cz/letak.html',
+    note: 'Nabídka prodejny Brno-Ponava (CZ4310) spárovaná s cenami z přehledu nabídky. Platnost se u položek liší (někde jen do 24. 12. nebo od 23. 12.), 25.–26. 12. mohou být prodejny zavřené.',
   },
 ];
 
@@ -668,6 +677,31 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'lidl-1221', store: 'Lidl', ingredientId: 'strouhanka', price: 39.8, from: '2026-12-21', to: '2026-12-24', label: 'Penam strouhanka (500 g, 19,90 Kč)' },
   { source: 'lidl-1221', store: 'Lidl', ingredientId: 'mouka', price: 19.9, from: '2026-12-21', to: '2026-12-24', label: 'Babiččina volba hladká / polohrubá mouka (1 kg)' },
   { source: 'lidl-1221', store: 'Lidl', ingredientId: 'chleb', price: 43.8, from: '2026-12-21', to: '2026-12-24', label: 'Tastino světlý toustový chléb (500 g, 21,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'kureci-prsa', price: 99.9, from: '2026-12-21', to: '2026-12-24', label: 'Kuřecí prsní řízky (1 kg)', note: 'platí do 24. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'veprova-plec', price: 92.9, from: '2026-12-21', to: '2026-12-27', label: 'Vepřová krkovice bez kosti, v celku (1 kg)', note: 'krkovice' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'klobasa', price: 109.9, from: '2026-12-21', to: '2026-12-27', label: 'K-Mistři od fochu vinná klobása dle receptury z roku 1955 (1 kg)', note: 'syrová klobása' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'sunka', price: 159.0, from: '2026-12-21', to: '2026-12-27', label: 'Chodura Bohemia šunka výběrová (100 g, 15,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'vejce', price: 2.5, from: '2026-12-21', to: '2026-12-23', label: 'Čerstvá vejce z podestýlky M (20 ks, 49,90 Kč)', note: 'platí jen 21.–23. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'tunak', price: 19.98, from: '2026-12-23', to: '2026-12-27', label: 'Sun&Sea tuňák (4 × 70 g, 79,90 Kč)', note: 'cena za 1 konzervu, platí od 23. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'cocka', price: 44.9, from: '2026-12-21', to: '2026-12-27', label: 'Menu Gold čočka (1 kg)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'mleko', price: 10.9, from: '2026-12-23', to: '2026-12-27', label: 'Pragolaktos trvanlivé mléko (1 l)', note: 'platí od 23. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'tvaroh', price: 19.9, from: '2026-12-21', to: '2026-12-27', label: 'K-Jarmark tvaroh měkký (250 g)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'eidam', price: 99.0, from: '2026-12-21', to: '2026-12-27', label: 'K-Jarmark český eidam 30 % (100 g, 9,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'mozzarella', price: 207.2, from: '2026-12-21', to: '2026-12-27', label: 'K-Classic mozzarella mini (125 g, 25,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'hermelin', price: 249.17, from: '2026-12-21', to: '2026-12-27', label: 'Král sýrů hermelín (120 g, 29,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'hermelin', price: 189.5, from: '2026-12-21', to: '2026-12-27', label: 'Balsýr sýr balkánského typu (200 g, 37,90 Kč)', note: 'balkánský sýr' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'parmezan', price: 449.5, from: '2026-12-21', to: '2026-12-27', label: 'K-Gold Grana Padano bloček (200 g, 89,90 Kč)', note: 'Grana Padano' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'brambory', price: 13.98, from: '2026-12-21', to: '2026-12-27', label: 'K-Jarmark brambory salátové (5 kg, 69,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'zeli', price: 19.9, from: '2026-12-21', to: '2026-12-27', label: 'K-Jarmark zelí kysané bílé (1 kg)', note: 'kysané zelí' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'paprika', price: 69.9, from: '2026-12-21', to: '2026-12-27', label: 'Paprika kapie (1 kg)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'rajcata', price: 75.8, from: '2026-12-21', to: '2026-12-27', label: 'Rajčata mini Roma (500 g, 37,90 Kč)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'salat', price: 21.9, from: '2026-12-21', to: '2026-12-27', label: 'Salát ledový (1 ks)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'banany', price: 19.9, from: '2026-12-23', to: '2026-12-27', label: 'Banány (1 kg)', note: 'platí od 23. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'jablka', price: 29.9, from: '2026-12-21', to: '2026-12-27', label: 'Jablka Red Delicious (1 kg)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'chleb', price: 49.8, from: '2026-12-23', to: '2026-12-27', label: 'Mistrovský chléb (500 g, 24,90 Kč)', note: 'platí od 23. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'ryze', price: 36.9, from: '2026-12-23', to: '2026-12-27', label: 'Rýže loupaná ve varných sáčcích (1 kg)', note: 'platí od 23. 12.' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'mouka', price: 9.9, from: '2026-12-21', to: '2026-12-27', label: 'K-Classic mouka polohrubá (1 kg)' },
+  { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'strouhanka', price: 33.8, from: '2026-12-21', to: '2026-12-27', label: 'K-Classic strouhanka (500 g, 16,90 Kč)' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
