@@ -5,7 +5,7 @@ import type { Discount } from '../lib/types';
  * Platnost se hlídá: po skončení se sleva přestane počítat a zmizí ze seznamu.
  * Aktualizuje se ručně (zadáním „aktualizuj letáky“), obchody neposkytují oficiální data.
  */
-export const LEAFLETS_UPDATED = '2026-12-21';
+export const LEAFLETS_UPDATED = '2026-12-23';
 
 export interface LeafletSource {
   id: string;
@@ -234,6 +234,15 @@ export const LEAFLET_SOURCES: LeafletSource[] = [
     to: '2026-12-27',
     url: 'https://prodejny.kaufland.cz/letak.html',
     note: 'Nabídka prodejny Brno-Ponava (CZ4310) spárovaná s cenami z přehledu nabídky. Platnost se u položek liší (někde jen do 24. 12. nebo od 23. 12.), 25.–26. 12. mohou být prodejny zavřené.',
+  },
+  {
+    id: 'albert-53sm',
+    store: 'Albert',
+    title: 'Albert supermarket (53SM akční leták)',
+    from: '2026-12-27',
+    to: '2027-01-03',
+    url: 'https://www.albert.cz/aktualni-letaky',
+    note: 'Platí od neděle 27. 12. do neděle 3. 1., 1. 1. zavřeno. Maso, zelenina a ovoce platí až od 28. 12. Vybrané základní suroviny z letáku, přečtené ručně z obrázků stránek. Uzeniny a šunka jen v obsluhovaném úseku. U akcí „s Aplikací“ je uvedená cena bez Aplikace.',
   },
 ];
 
@@ -702,6 +711,28 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'ryze', price: 36.9, from: '2026-12-23', to: '2026-12-27', label: 'Rýže loupaná ve varných sáčcích (1 kg)', note: 'platí od 23. 12.' },
   { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'mouka', price: 9.9, from: '2026-12-21', to: '2026-12-27', label: 'K-Classic mouka polohrubá (1 kg)' },
   { source: 'kaufland-1221', store: 'Kaufland', ingredientId: 'strouhanka', price: 33.8, from: '2026-12-21', to: '2026-12-27', label: 'K-Classic strouhanka (500 g, 16,90 Kč)' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'veprova-plec', price: 49.9, from: '2026-12-27', to: '2027-01-03', label: 'Vepřová plec bez kosti v celku (1 kg, max. 5 bal./den)', note: 'plec' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'veprova-plec', price: 129.9, from: '2026-12-28', to: '2027-01-03', label: 'Albertovo čerstvé vepřová kýta bez kosti v celku (1 kg)', note: 'kýta, platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'hoveze', price: 249.0, from: '2026-12-27', to: '2027-01-03', label: 'Hovězí zadní bez kosti – kýta (1 kg, max. 3 bal./den)', note: 'zadní kýta' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'kureci-prsa', price: 99.9, from: '2026-12-28', to: '2027-01-03', label: 'Kuřecí prsní a stehenní řízky mix (1 kg, max. 5 bal./den)', note: 'mix prsních a stehenních řízků, platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'kureci-stehna', price: 79.9, from: '2026-12-28', to: '2027-01-03', label: 'Albertovo čerstvé kuřecí stehna (1 kg)', note: 'platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'klobasa', price: 133.12, from: '2026-12-28', to: '2027-01-03', label: 'Vinná klobása (450 g, 59,90 Kč)', note: 'syrová klobása, masný polotovar, platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'sunka', price: 169.0, from: '2026-12-27', to: '2027-01-03', label: 'Vepřová euro šunka standardní jakost (100 g, 16,90 Kč)', note: 'jen obsluhovaný úsek' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'sunka', price: 199.0, from: '2026-12-27', to: '2027-01-03', label: 'Šunka od kosti výběrová jakost (100 g, 19,90 Kč)', note: 'jen obsluhovaný úsek' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'sunka', price: 199.0, from: '2026-12-27', to: '2027-01-03', label: 'Le & Co šunka nejvyšší jakosti (100 g, 19,90 Kč)', note: 'jen obsluhovaný úsek' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'losos', price: 289.0, from: '2026-12-28', to: '2027-01-03', label: 'Losos čerstvý – filet s kůží (100 g, 28,90 Kč)', note: 'platí od 28. 12., dříve 53,50 Kč/100 g' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'vejce', price: 3.49, from: '2026-12-27', to: '2027-01-03', label: 'Albert vejce z podestýlky M (10 ks, 34,90 Kč bez Aplikace)', note: 's Aplikací 2,99 Kč/ks, max. 5 balení denně' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'mleko', price: 11.9, from: '2026-12-27', to: '2027-01-03', label: 'Trvanlivé mléko 1,5 % (1 l, bez Aplikace)', note: 's Aplikací 9,90 Kč' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'tvaroh', price: 19.9, from: '2026-12-27', to: '2027-01-03', label: 'Milko tvaroh polotučný (250 g)' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'zakysana-smetana', price: 19.43, from: '2026-12-27', to: '2027-01-03', label: 'Milko zakysaná smetana 15 % (175 g, 17,90 Kč)', note: 'cena přepočtená na 190 g' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'eidam', price: 149.8, from: '2026-12-27', to: '2027-01-03', label: 'Albert gouda 48 % plátky (500 g, 74,90 Kč)', note: 'gouda' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'hermelin', price: 249.44, from: '2026-12-27', to: '2027-01-03', label: 'Balkánský sýr v nálevu (180 g, 44,90 Kč)', note: 'balkánský sýr' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'mozzarella', price: 199.0, from: '2026-12-27', to: '2027-01-03', label: 'Italat mozzarella (100 g, 19,90 Kč)' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'paprika', price: 69.9, from: '2026-12-28', to: '2027-01-03', label: 'Paprika červená (1 kg)', note: 'platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'okurka', price: 18.9, from: '2026-12-28', to: '2027-01-03', label: 'Okurka salátová hadovka (1 ks)', note: 'platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'salat', price: 19.9, from: '2026-12-28', to: '2027-01-03', label: 'Albert salát ledový (1 ks)', note: 'platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'jablka', price: 29.9, from: '2026-12-28', to: '2027-01-03', label: 'Jablka Gala skládaná (1 kg)', note: 'platí od 28. 12.' },
+  { source: 'albert-53sm', store: 'Albert', ingredientId: 'chleb', price: 38.42, from: '2026-12-27', to: '2027-01-03', label: 'Albert chléb pšenično-žitný (570 g, 21,90 Kč)' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
