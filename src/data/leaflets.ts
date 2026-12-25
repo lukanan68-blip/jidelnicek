@@ -5,7 +5,7 @@ import type { Discount } from '../lib/types';
  * Platnost se hlídá: po skončení se sleva přestane počítat a zmizí ze seznamu.
  * Aktualizuje se ručně (zadáním „aktualizuj letáky“), obchody neposkytují oficiální data.
  */
-export const LEAFLETS_UPDATED = '2026-12-23';
+export const LEAFLETS_UPDATED = '2026-12-25';
 
 export interface LeafletSource {
   id: string;
@@ -243,6 +243,15 @@ export const LEAFLET_SOURCES: LeafletSource[] = [
     to: '2027-01-03',
     url: 'https://www.albert.cz/aktualni-letaky',
     note: 'Platí od neděle 27. 12. do neděle 3. 1., 1. 1. zavřeno. Maso, zelenina a ovoce platí až od 28. 12. Vybrané základní suroviny z letáku, přečtené ručně z obrázků stránek. Uzeniny a šunka jen v obsluhovaném úseku. U akcí „s Aplikací“ je uvedená cena bez Aplikace.',
+  },
+  {
+    id: 'lidl-1228',
+    store: 'Lidl',
+    title: 'Lidl akční leták (pondělí 28. 12.–3. 1.)',
+    from: '2026-12-28',
+    to: '2026-12-31',
+    url: 'https://www.lidl.cz/c/akcni-letak/s10008644',
+    note: 'Začíná v pondělí, 31. 12. jen do 17:00, 1. 1. zavřeno. Víkendová nabídka (vepřová plec, gouda bloček) platí 2.–3. 1. Vybrané základní suroviny, přečtené ručně z obrázků stránek.',
   },
 ];
 
@@ -733,6 +742,30 @@ export const LEAFLET_DEALS: LeafletDeal[] = [
   { source: 'albert-53sm', store: 'Albert', ingredientId: 'salat', price: 19.9, from: '2026-12-28', to: '2027-01-03', label: 'Albert salát ledový (1 ks)', note: 'platí od 28. 12.' },
   { source: 'albert-53sm', store: 'Albert', ingredientId: 'jablka', price: 29.9, from: '2026-12-28', to: '2027-01-03', label: 'Jablka Gala skládaná (1 kg)', note: 'platí od 28. 12.' },
   { source: 'albert-53sm', store: 'Albert', ingredientId: 'chleb', price: 38.42, from: '2026-12-27', to: '2027-01-03', label: 'Albert chléb pšenično-žitný (570 g, 21,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'eidam', price: 129.0, from: '2026-12-28', to: '2026-12-31', label: 'Pilos eidam plátky (100 g, 12,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'eidam', price: 139.8, from: '2026-12-28', to: '2026-12-31', label: 'Milbona gouda plátky (500 g, 69,90 Kč)', note: 'gouda' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'eidam', price: 149.5, from: '2027-01-02', to: '2027-01-03', label: 'Laktos gouda bloček (200 g, 29,90 Kč)', note: 'gouda, platí 2.–3. 1.' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'kureci-prsa', price: 89.9, from: '2026-12-28', to: '2026-12-31', label: 'Kuřecí prsní řízky XXL (1 kg)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'kureci-prsa', price: 109.9, from: '2026-12-28', to: '2026-12-31', label: 'Kuřecí prsní a stehenní řízky mix (1 kg, max. 5 balení)', note: 'mix prsních a stehenních řízků' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'kureci-stehna', price: 74.9, from: '2026-12-28', to: '2026-12-31', label: 'Kuřecí stehna (1 kg)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'veprova-plec', price: 74.9, from: '2026-12-28', to: '2026-12-31', label: 'Vepřová krkovice bez kosti (1 kg, max. 5 balení)', note: 'krkovice' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'veprova-plec', price: 59.9, from: '2027-01-02', to: '2027-01-03', label: 'Vepřová plec bez kosti v celku (1 kg, max. 5 balení)', note: 'plec, platí 2.–3. 1.' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'bucek', price: 89.9, from: '2026-12-28', to: '2026-12-31', label: 'Vepřový bok s kostí (1 kg)', note: 's kostí, do výpočtu přepočteno na maso bez kosti (výtěžnost asi 85 %)', yield: 0.85 },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'sunka', price: 189.0, from: '2026-12-28', to: '2026-12-31', label: 'Pikok Česká šunka od kosti (100 g, 18,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'sunka', price: 166.33, from: '2026-12-28', to: '2026-12-31', label: 'Pikok výběrová šunka (300 g, 49,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'sunka', price: 219.0, from: '2026-12-28', to: '2026-12-31', label: 'Pikok Pure dušená šunka nejvyšší jakosti (100 g, 21,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'klobasa', price: 109.9, from: '2026-12-28', to: '2026-12-31', label: 'Pikok špekáčky (1 kg)', note: 'špekáčky' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'mozzarella', price: 172.7, from: '2026-12-28', to: '2026-12-31', label: 'Pilos mini mozzarella (150 g, 25,90 Kč)', note: 'cena za odkapanou hmotnost' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'vejce', price: 3.99, from: '2026-12-28', to: '2026-12-31', label: 'Podestýlková vejce M (10 ks, 39,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'cocka', price: 39.8, from: '2026-12-28', to: '2026-12-31', label: 'Arax čočka velkozrnná (500 g, 19,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'tunak', price: 28.56, from: '2026-12-28', to: '2026-12-31', label: 'Rio Mare tuňák v olivovém oleji (7 × 80 g, 199,90 Kč)', note: 'cena za 1 konzervu' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'fazole', price: 14.9, from: '2026-12-28', to: '2026-12-31', label: 'Freshona pečené fazole v rajčatové omáčce (420 g)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'kukurice', price: 14.97, from: '2026-12-28', to: '2026-12-31', label: 'Freshona kukuřice sladká (3 × 150 g, 44,90 Kč)', note: 'cena za 1 konzervu' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'ryze', price: 34.9, from: '2026-12-28', to: '2026-12-31', label: 'Golden Sun jasmínová rýže (1 kg)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'paprika', price: 79.8, from: '2026-12-27', to: '2026-12-31', label: 'Paprika červená špičatá (500 g, 39,90 Kč)', note: 'platí od 27. 12.' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'avokado', price: 19.9, from: '2026-12-27', to: '2026-12-31', label: 'Avokádo Hass (1 ks)', note: 'platí od 27. 12.' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'chleb', price: 49.72, from: '2026-12-28', to: '2026-12-31', label: 'Tastino chlebíčková veka krájená (360 g, 17,90 Kč)' },
+  { source: 'lidl-1228', store: 'Lidl', ingredientId: 'chleb', price: 34.91, from: '2026-12-28', to: '2026-12-31', label: 'Tastino šumavský krajíc (570 g, 19,90 Kč)' },
 ];
 
 /** Slevy z letáků ve tvaru, který používá počítání cen. */
